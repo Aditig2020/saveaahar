@@ -13,6 +13,8 @@ permissions:
 
 jobs:
   analyze:
+    # Code scanning is free on public repos; skip it while the repo is private.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
