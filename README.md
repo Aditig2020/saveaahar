@@ -85,7 +85,7 @@ still builds and signs images and prints the tag to deploy.
 `deploy/helm/saveaahar` is the chart: an Argo Rollouts canary for the API with automatic analysis
 against Prometheus, a worker, the web front end, Postgres, a migration Job per release, network
 policies, disruption budgets, autoscaling, ServiceMonitors, SLO burn-rate alerts and a Grafana
-dashboard. It runs on the [k8s-gitops-platform](https://github.com/OWNER/k8s-gitops-platform), which
+dashboard. It runs on the [k8s-gitops-platform](https://github.com/Aditig2020/k8s-gitops-platform), which
 deploys it with Argo CD on a laptop or live on Oracle Cloud.
 
 `/version` reports the running version, which the incident assistant uses when it explains an alert.
