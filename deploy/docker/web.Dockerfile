@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Static PWA served by unprivileged nginx. /api and /uploads are proxied to API_UPSTREAM.
 ARG NODE_IMAGE=node:22-alpine
-ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.27-alpine
+ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.30-alpine
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /src
@@ -19,6 +19,10 @@ RUN npm run build -w @saveaahar/shared && npm run build -w @saveaahar/web
 FROM ${NGINX_IMAGE} AS runtime
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="saveaahar-web" org.opencontainers.image.version="${VERSION}"
+# Take the latest Alpine fixes, then go back to the image's unprivileged nginx user.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 ENV API_UPSTREAM=http://saveaahar-api:8080 \
     NGINX_ENVSUBST_FILTER=API_UPSTREAM
 COPY deploy/docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
