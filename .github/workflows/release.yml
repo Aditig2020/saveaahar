@@ -118,7 +118,7 @@ jobs:
       - name: Attest SBOM
         # Attestations and the public signature log are free for public repos; skip while private.
         if: ${{ !github.event.repository.private }}
-        uses: actions/attest-sbom@v2
+        uses: actions/attest-sbom@v4
         with:
           subject-name: ${{ steps.vars.outputs.image }}
           subject-digest: ${{ steps.push.outputs.digest }}
