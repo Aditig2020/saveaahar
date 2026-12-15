@@ -1,0 +1,145 @@
+{{- if .Values.monitoring.enabled }}
+{{- $full := include "saveaahar.fullname" . }}
+{{- $ns := .Release.Namespace }}
+{{- $budget := printf "%.4f" (subf 1.0 .Values.monitoring.sloTarget) }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ $full }}-api
+  labels:
+    {{- include "saveaahar.labels" . | nindent 4 }}
+    {{- with .Values.monitoring.labels }}{{ toYaml . | nindent 4 }}{{ end }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: api
+  # Lets the canary analysis tell the new version's pods from the stable ones.
+  podTargetLabels: ["rollouts-pod-template-hash"]
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ $full }}-worker
+  labels:
+    {{- include "saveaahar.labels" . | nindent 4 }}
+    {{- with .Values.monitoring.labels }}{{ toYaml . | nindent 4 }}{{ end }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: worker
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ $full }}
+  labels:
+    {{- include "saveaahar.labels" . | nindent 4 }}
+    {{- with .Values.monitoring.labels }}{{ toYaml . | nindent 4 }}{{ end }}
+spec:
+  groups:
+    - name: saveaahar.slo.recording
+      rules:
+        {{- range $w := list "5m" "30m" "1h" "6h" "1d" "3d" }}
+        - record: saveaahar:api_error_ratio:rate{{ $w }}
+          expr: |
+            (sum(rate(saveaahar_http_request_duration_seconds_count{namespace="{{ $ns }}",job="{{ $full }}-api",route=~"/api/.*",status_code=~"5.."}[{{ $w }}])) or vector(0))
+            /
+            clamp_min(sum(rate(saveaahar_http_request_duration_seconds_count{namespace="{{ $ns }}",job="{{ $full }}-api",route=~"/api/.*"}[{{ $w }}])), 1e-9)
+          labels:
+            app: saveaahar
+            namespace: {{ $ns }}
+        {{- end }}
+    - name: saveaahar.alerts
+      rules:
+        # Multi-window, multi-burn-rate alerts for a {{ printf "%.1f" (mulf .Values.monitoring.sloTarget 100.0) }}% availability SLO (Google SRE workbook).
+        - alert: SaveAaharErrorBudgetFastBurn
+          expr: |
+            saveaahar:api_error_ratio:rate1h{namespace="{{ $ns }}"} > (14.4 * {{ $budget }})
+            and
+            saveaahar:api_error_ratio:rate5m{namespace="{{ $ns }}"} > (14.4 * {{ $budget }})
+          for: 2m
+          labels: { app: saveaahar, severity: critical, slo: availability }
+          annotations:
+            summary: SaveAahar API is burning its error budget fast
+            description: "{{ "{{" }} $value | humanizePercentage {{ "}}" }} of API calls failed in the last hour. At this pace the 30-day error budget is gone in about two days."
+        - alert: SaveAaharErrorBudgetSlowBurn
+          expr: |
+            saveaahar:api_error_ratio:rate6h{namespace="{{ $ns }}"} > (6 * {{ $budget }})
+            and
+            saveaahar:api_error_ratio:rate30m{namespace="{{ $ns }}"} > (6 * {{ $budget }})
+          for: 15m
+          labels: { app: saveaahar, severity: warning, slo: availability }
+          annotations:
+            summary: SaveAahar API is slowly using up its error budget
+            description: "{{ "{{" }} $value | humanizePercentage {{ "}}" }} of API calls failed over six hours."
+        - alert: SaveAaharAPIHighErrorRate
+          expr: saveaahar:api_error_ratio:rate5m{namespace="{{ $ns }}"} > 0.05
+          for: 2m
+          labels: { app: saveaahar, severity: critical }
+          annotations:
+            summary: More than 5% of SaveAahar API calls are failing
+            description: "{{ "{{" }} $value | humanizePercentage {{ "}}" }} of API calls returned a 5xx error over 5 minutes."
+        - alert: SaveAaharAPISlow
+          expr: |
+            histogram_quantile(0.95, sum by (le) (rate(saveaahar_http_request_duration_seconds_bucket{namespace="{{ $ns }}",job="{{ $full }}-api",route=~"/api/.*"}[5m]))) > 1
+          for: 5m
+          labels: { app: saveaahar, severity: warning }
+          annotations:
+            summary: SaveAahar API is slow
+            description: "95% of API calls took up to {{ "{{" }} $value | humanizeDuration {{ "}}" }} over 5 minutes."
+        - alert: SaveAaharAPIDown
+          expr: absent(up{namespace="{{ $ns }}",job="{{ $full }}-api"} == 1)
+          for: 2m
+          labels: { app: saveaahar, severity: critical }
+          annotations:
+            summary: No SaveAahar API pod is up
+            description: Prometheus cannot scrape any API pod in {{ $ns }}.
+        - alert: SaveAaharWorkerStalled
+          expr: time() - max(saveaahar_worker_last_run_timestamp_seconds{namespace="{{ $ns }}",job="{{ $full }}-worker"}) > {{ mul .Values.worker.intervalSeconds 6 }}
+          for: 2m
+          labels: { app: saveaahar, severity: warning }
+          annotations:
+            summary: SaveAahar worker has stopped running its jobs
+            description: "The last worker run was {{ "{{" }} $value | humanizeDuration {{ "}}" }} ago, so expired food and stale claims are not being cleaned up."
+        - alert: SaveAaharWorkerMissing
+          expr: absent(up{namespace="{{ $ns }}",job="{{ $full }}-worker"} == 1)
+          for: 5m
+          labels: { app: saveaahar, severity: warning }
+          annotations:
+            summary: No SaveAahar worker is running
+            description: Prometheus cannot scrape the worker in {{ $ns }}.
+        - alert: SaveAaharNotificationsFailing
+          expr: sum by (channel) (increase(saveaahar_notifications_sent_total{namespace="{{ $ns }}",result="failed"}[15m])) > 0
+          for: 5m
+          labels: { app: saveaahar, severity: warning }
+          annotations:
+            summary: "SaveAahar {{ "{{" }} $labels.channel {{ "}}" }} notifications are failing"
+            description: "{{ "{{" }} $value {{ "}}" }} notifications gave up after all retries in 15 minutes."
+        - alert: SaveAaharFoodExpiringUnclaimed
+          expr: sum(increase(saveaahar_listings_expired_total{namespace="{{ $ns }}",from_status="available"}[1h])) >= 3
+          labels: { app: saveaahar, severity: info }
+          annotations:
+            summary: Food is expiring before anyone claims it
+            description: "{{ "{{" }} $value {{ "}}" }} listings expired unclaimed in the last hour. More volunteers or a wider notify radius may help."
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $full }}-dashboard
+  labels:
+    {{- include "saveaahar.labels" . | nindent 4 }}
+    grafana_dashboard: "1"
+data:
+  saveaahar.json: |-
+{{ .Files.Get "dashboards/saveaahar.json" | indent 4 }}
+{{- end }}

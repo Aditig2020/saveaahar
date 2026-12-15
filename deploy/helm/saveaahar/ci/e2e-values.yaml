@@ -1,0 +1,16 @@
+# kind end-to-end test: real Argo Rollouts and Prometheus, images loaded into the cluster.
+image: { registry: saveaahar.local, pullPolicy: Never }
+api: { autoscaling: { enabled: false }, replicas: 2 }
+web: { replicas: 1 }
+traffic: { enabled: true, everySeconds: 0.3 }
+migrations: { seedDemoData: true }
+rollout:
+  steps:
+    - setWeight: 50
+    - pause: { duration: 150s }
+    - setWeight: 100
+  analysis:
+    prometheusAddress: http://kps-prometheus.monitoring.svc.cluster.local:9090
+    interval: 20s
+    count: 6
+    failureLimit: 1

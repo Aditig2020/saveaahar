@@ -1,0 +1,10 @@
+SaveAahar {{ .Values.image.tag }} is installed in {{ .Release.Namespace }}.
+
+Open the app:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "saveaahar.fullname" . }}-web 8081:80
+  then visit http://localhost:8081
+{{- if .Values.rollout.enabled }}
+
+Watch a release (canary with automatic rollback):
+  kubectl argo rollouts -n {{ .Release.Namespace }} get rollout {{ include "saveaahar.fullname" . }}-api --watch
+{{- end }}

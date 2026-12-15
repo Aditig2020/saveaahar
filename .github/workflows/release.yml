@@ -1,0 +1,145 @@
+name: release
+
+# On every push to main: build multi-arch images, scan them, publish an SBOM, sign them with
+# Sigstore (keyless, no keys to store), then propose the new tag to the GitOps repo.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: build, scan, sign ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write        # push to GHCR
+      id-token: write        # keyless cosign signing
+      attestations: write    # SBOM and provenance attestations
+      security-events: write # upload Trivy results to the Security tab
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: api
+            dockerfile: deploy/docker/api.Dockerfile
+          - name: web
+            dockerfile: deploy/docker/web.Dockerfile
+    outputs:
+      tag: ${{ steps.vars.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: vars
+        run: |
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/saveaahar-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Build once for the scanner (amd64, loaded locally) so a bad image is never pushed.
+      - name: Build for scanning
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          load: true
+          tags: ${{ steps.vars.outputs.image }}:scan
+          build-args: VERSION=${{ steps.vars.outputs.tag }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+      # trivy-action 0.35.0 and Trivy v0.69.3 are the releases the March 2026 advisory
+      # (GHSA-69fq-xp46-6x23) lists as safe. Pin to commit SHAs once Dependabot proposes them.
+      - name: Trivy scan (fails on fixable HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          version: v0.69.3
+          image-ref: ${{ steps.vars.outputs.image }}:scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: sarif
+          output: trivy-${{ matrix.name }}.sarif
+      - name: Upload Trivy results
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-${{ matrix.name }}.sarif
+          category: trivy-${{ matrix.name }}
+
+      - name: Build and push multi-arch (amd64 + arm64 for Oracle Ampere)
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ steps.vars.outputs.image }}:${{ steps.vars.outputs.tag }}
+            ${{ steps.vars.outputs.image }}:main
+          build-args: |
+            VERSION=${{ steps.vars.outputs.tag }}
+            REVISION=${{ github.sha }}
+          provenance: mode=max
+          cache-from: type=gha,scope=${{ matrix.name }}
+
+      - name: SBOM (SPDX)
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ steps.vars.outputs.image }}@${{ steps.push.outputs.digest }}
+          format: spdx-json
+          output-file: sbom-${{ matrix.name }}.spdx.json
+      - name: Attest SBOM
+        uses: actions/attest-sbom@v2
+        with:
+          subject-name: ${{ steps.vars.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          sbom-path: sbom-${{ matrix.name }}.spdx.json
+          push-to-registry: true
+
+      - uses: sigstore/cosign-installer@v3
+      - name: Sign image (keyless, GitHub OIDC)
+        run: cosign sign --yes "${{ steps.vars.outputs.image }}@${{ steps.push.outputs.digest }}"
+
+  promote:
+    name: propose new tag to the GitOps repo
+    needs: image
+    runs-on: ubuntu-latest
+    # Needs a fine-grained token with contents + pull-requests write on the GitOps repo only.
+    # Without it, this job prints what it would have done and succeeds.
+    env:
+      GITOPS_REPO: ${{ vars.GITOPS_REPO || format('{0}/k8s-gitops-platform', github.repository_owner) }}
+      TOKEN: ${{ secrets.GITOPS_REPO_TOKEN }}
+      TAG: ${{ needs.image.outputs.tag }}
+    steps:
+      - name: Open a pull request that bumps the image tag
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::notice::GITOPS_REPO_TOKEN is not set, so no pull request was opened. New tag: $TAG"
+            exit 0
+          fi
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITOPS_REPO}.git" gitops
+          cd gitops
+          branch="bump/saveaahar-${TAG}"
+          git switch -c "$branch"
+          sed -i -E "s/^(  tag: ).*/\1\"${TAG}\"/" gitops/envs/prod/saveaahar.yaml
+          git -c user.name="saveaahar-release" -c user.email="actions@users.noreply.github.com" \
+            commit -am "saveaahar: deploy ${TAG}"
+          git push origin "$branch"
+          curl -sSf -X POST -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITOPS_REPO}/pulls" \
+            -d "{\"title\":\"saveaahar: deploy ${TAG}\",\"head\":\"${branch}\",\"base\":\"main\",\"body\":\"Built, scanned and signed by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Merging deploys it through Argo CD with a canary and automatic rollback.\"}"

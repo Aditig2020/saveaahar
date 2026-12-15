@@ -1,0 +1,134 @@
+/* Design tokens: warm saffron and leaf green on off-white. All text pairs meet WCAG AA. */
+:root {
+  --bg: #fff9f0;
+  --surface: #ffffff;
+  --surface-2: #fdf3e4;
+  --surface-3: #f8e9d4;
+  --ink: #2b2118;
+  --ink-muted: #6b5646;
+  --line: #eadbc8;
+  --line-strong: #d6c1a7;
+
+  --saffron: #e07b12;
+  --saffron-strong: #b45309;
+  --saffron-deep: #92400e;
+  --saffron-soft: #fde7c8;
+  --green: #2f6b3a;
+  --green-deep: #24542d;
+  --green-soft: #e3f0e1;
+  --red: #b42318;
+  --red-soft: #fdecea;
+  --amber-soft: #fff4d6;
+  --blue: #1f5fad;
+  --blue-soft: #e5eefa;
+  --nonveg: #8b3a1a;
+  --focus: #1f5fad;
+
+  /* Solid fills behind white text. They stay the same in the night theme so the white text keeps its contrast. */
+  --fill-saffron: #b45309;
+  --fill-saffron-deep: #92400e;
+  --fill-green: #2f6b3a;
+  --fill-green-deep: #24542d;
+  --fill-red: #b42318;
+
+  /* Lines and tints that the night theme swaps. */
+  --header-bg: rgba(255, 249, 240, 0.94);
+  --line-saffron: #f4c98f;
+  --line-blue: #bcd0ee;
+  --line-green: #b9d8b4;
+  --line-red: #f3c2bc;
+  --line-amber: #f1d89a;
+  --text-blue: #1b4f8f;
+  --text-amber: #7a4b05;
+  --purple-soft: #efe6fb;
+  --line-purple: #d3c1ef;
+  --text-purple: #5b2f99;
+  --grey-soft: #f1ece6;
+  --text-grey: #5d5147;
+  --tint-saffron: #fff3e1;
+  --tint-green: #eef7ec;
+  --tint-unread: #fffaf2;
+
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(80, 50, 20, 0.06);
+  --shadow: 0 2px 6px rgba(80, 50, 20, 0.06), 0 8px 24px rgba(80, 50, 20, 0.06);
+
+  --font: "Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, "Nirmala UI", "Mangal", sans-serif;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --step-4: clamp(1.9rem, 1.4rem + 2.4vw, 3rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --header-h: 60px;
+  --bottom-nav-h: 64px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 220ms;
+  --dur-slow: 700ms;
+}
+
+/* Night theme: warm near-black, cream text, lighter saffron and green for text. All text pairs meet WCAG AA. */
+:root[data-theme="dark"] {
+  --bg: #15110d;
+  --surface: #1f1914;
+  --surface-2: #28201a;
+  --surface-3: #322820;
+  --ink: #f6eee3;
+  --ink-muted: #c6b6a4;
+  --line: #3b3027;
+  --line-strong: #56483b;
+
+  --saffron: #f0912e;
+  --saffron-strong: #f5a54a;
+  --saffron-deep: #fbbf72;
+  --saffron-soft: #3a2a17;
+  --green: #74c27c;
+  --green-deep: #93d39a;
+  --green-soft: #1c2e1f;
+  --red: #ff8b7f;
+  --red-soft: #3a1d1a;
+  --amber-soft: #352b14;
+  --blue: #8cb8f0;
+  --blue-soft: #172538;
+  --nonveg: #e9a07c;
+  --focus: #8cb8f0;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  --header-bg: rgba(21, 17, 13, 0.92);
+  --line-saffron: #6b4719;
+  --line-blue: #2f4c72;
+  --line-green: #345a39;
+  --line-red: #6e322b;
+  --line-amber: #6a5420;
+  --text-blue: #a9cbf5;
+  --text-amber: #f3cf7d;
+  --purple-soft: #2a2038;
+  --line-purple: #4c3a6a;
+  --text-purple: #cfb5f5;
+  --grey-soft: #2b2520;
+  --text-grey: #cbbcab;
+  --tint-saffron: #2a1f14;
+  --tint-green: #19261b;
+  --tint-unread: #241c14;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+    --dur-slow: 0ms;
+  }
+}

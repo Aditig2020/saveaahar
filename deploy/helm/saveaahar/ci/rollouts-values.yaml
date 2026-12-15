@@ -1,0 +1,6 @@
+# Used by CI to lint and validate the full feature set.
+image: { registry: ghcr.io/example, tag: sha-abc1234 }
+secrets: { existingSecret: saveaahar-secrets, notificationsSecret: saveaahar-notify }
+traffic: { enabled: true }
+migrations: { seedDemoData: true }
+ingress: { enabled: true, className: traefik }

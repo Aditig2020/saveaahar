@@ -1,0 +1,105 @@
+name: e2e
+
+# Spins up a throwaway kind cluster with Argo Rollouts and Prometheus, installs the chart, then:
+#  1. v1 comes up, migrates, seeds, and answers through the web container;
+#  2. v2 rolls out as a canary and is promoted;
+#  3. v3 has demo faults switched on; the canary analysis catches it and rolls back to v2.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NS: saveaahar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - uses: helm/kind-action@v1
+        with: { cluster_name: e2e }
+      - name: Install the Argo Rollouts kubectl plugin
+        run: |
+          curl -sSLo kubectl-argo-rollouts https://github.com/argoproj/argo-rollouts/releases/download/v1.8.3/kubectl-argo-rollouts-linux-amd64
+          chmod +x kubectl-argo-rollouts && sudo mv kubectl-argo-rollouts /usr/local/bin/
+
+      - name: Build images
+        run: |
+          for v in v1 v2 v3; do
+            docker build -q -f deploy/docker/api.Dockerfile --build-arg VERSION=$v -t saveaahar.local/saveaahar-api:$v .
+          done
+          docker build -q -f deploy/docker/web.Dockerfile -t saveaahar.local/saveaahar-web:v1 .
+          for v in v2 v3; do docker tag saveaahar.local/saveaahar-web:v1 saveaahar.local/saveaahar-web:$v; done
+          for v in v1 v2 v3; do
+            kind load docker-image --name e2e saveaahar.local/saveaahar-api:$v saveaahar.local/saveaahar-web:$v
+          done
+
+      - name: Install Argo Rollouts and a slim Prometheus
+        run: |
+          helm repo add argo https://argoproj.github.io/argo-helm
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          helm install argo-rollouts argo/argo-rollouts --version 2.44.1 -n argo-rollouts --create-namespace --wait
+          helm install kps prometheus-community/kube-prometheus-stack --version 96.2.1 -n monitoring --create-namespace --wait \
+            --set fullnameOverride=kps --set grafana.enabled=false --set alertmanager.enabled=false \
+            --set nodeExporter.enabled=false --set kubeStateMetrics.enabled=false \
+            --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false \
+            --set prometheus.prometheusSpec.ruleSelectorNilUsesHelmValues=false \
+            --set prometheus.prometheusSpec.scrapeInterval=10s
+
+      - name: Secrets (random, never stored)
+        run: |
+          kubectl create namespace $NS
+          kubectl -n $NS create secret generic saveaahar-secrets \
+            --from-literal=db-password="$(openssl rand -hex 16)" --from-literal=jwt-secret="$(openssl rand -hex 32)"
+
+      - name: 1. Install v1
+        run: |
+          helm install saveaahar deploy/helm/saveaahar -n $NS -f deploy/helm/saveaahar/ci/e2e-values.yaml \
+            --set image.tag=v1 --wait --timeout 10m
+          kubectl argo rollouts -n $NS status saveaahar-api --timeout 5m
+          kubectl -n $NS port-forward svc/saveaahar-web 8081:80 >/dev/null 2>&1 &
+          sleep 3
+          curl -sf http://localhost:8081/ | grep -q SaveAahar
+          curl -sf -H 'content-type: application/json' -c jar \
+            -d '{"email":"volunteer@demo.saveaahar.in","password":"password123"}' http://localhost:8081/api/v1/auth/login | jq -e '.user.role == "volunteer"'
+          curl -sf -b jar 'http://localhost:8081/api/v1/listings?lat=27.8974&lng=78.088&radiusKm=10' | jq -e '.listings | length > 0'
+
+      - name: 2. Healthy canary v2 is promoted
+        run: |
+          helm upgrade saveaahar deploy/helm/saveaahar -n $NS -f deploy/helm/saveaahar/ci/e2e-values.yaml --set image.tag=v2
+          kubectl argo rollouts -n $NS status saveaahar-api --timeout 10m
+          kubectl -n $NS exec deploy/saveaahar-web -- wget -qO- http://saveaahar-api:8080/version | jq -e '.version == "v2"'
+
+      - name: 3. Faulty canary v3 is rolled back automatically
+        run: |
+          helm upgrade saveaahar deploy/helm/saveaahar -n $NS -f deploy/helm/saveaahar/ci/e2e-values.yaml \
+            --set image.tag=v3 --set config.faults.errorRate=0.6
+          for i in $(seq 1 60); do
+            phase=$(kubectl -n $NS get rollout saveaahar-api -o jsonpath='{.status.phase}')
+            aborted=$(kubectl -n $NS get rollout saveaahar-api -o jsonpath='{.status.abort}')
+            echo "phase=$phase aborted=$aborted"
+            [ "$aborted" = "true" ] && break
+            sleep 10
+          done
+          kubectl argo rollouts -n $NS get rollout saveaahar-api
+          test "$aborted" = "true"
+          # Every live API pod is back on v2.
+          sleep 20
+          for i in 1 2 3 4 5 6; do
+            kubectl -n $NS exec deploy/saveaahar-web -- wget -qO- http://saveaahar-api:8080/version | jq -e '.version == "v2"'
+          done
+
+      - name: Diagnostics
+        if: failure()
+        run: |
+          kubectl get all -A
+          kubectl -n $NS describe rollout saveaahar-api || true
+          kubectl -n $NS get analysisrun -o yaml || true
+          kubectl -n $NS logs -l app.kubernetes.io/component=api --tail=50 || true
+          kubectl -n $NS logs -l app.kubernetes.io/component=migrate --tail=50 || true

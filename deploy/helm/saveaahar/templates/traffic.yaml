@@ -1,0 +1,34 @@
+{{- if .Values.traffic.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "saveaahar.fullname" . }}-traffic
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- include "saveaahar.selector" (dict "root" . "component" "traffic") | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "saveaahar.selector" (dict "root" . "component" "traffic") | nindent 8 }}
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 65534, runAsGroup: 65534 }
+      containers:
+        - name: traffic
+          image: {{ .Values.traffic.image }}
+          command:
+            - sh
+            - -c
+            - |
+              api="http://{{ include "saveaahar.fullname" . }}-api:8080/api/v1"
+              while true; do
+                wget -q -O /dev/null "$api/listings?lat={{ .Values.traffic.lat }}&lng={{ .Values.traffic.lng }}&radiusKm=10" || true
+                wget -q -O /dev/null "$api/requests?lat={{ .Values.traffic.lat }}&lng={{ .Values.traffic.lng }}&radiusKm=10" || true
+                wget -q -O /dev/null "$api/impact" || true
+                sleep {{ .Values.traffic.everySeconds }}
+              done
+          resources:
+            requests: { cpu: 5m, memory: 8Mi }
+            limits: { memory: 32Mi }
+          securityContext: {{- include "saveaahar.securityContext" . | nindent 12 }}
+{{- end }}

@@ -1,0 +1,134 @@
+# Images are <image.registry>/saveaahar-api and <image.registry>/saveaahar-web.
+# CI (release workflow) proposes image.tag to the GitOps repo; Argo CD applies it.
+image:
+  registry: ghcr.io/example
+  tag: latest
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+
+# Secret with keys "db-password" and "jwt-secret". Never in Git as plain text:
+# locally the bootstrap script creates it, in production it comes from a SealedSecret.
+secrets:
+  existingSecret: saveaahar-secrets
+  # Optional Secret for outside notifications. Any of: smtp-url, telegram-bot-token,
+  # vapid-public-key, vapid-private-key. Missing keys just turn that channel off.
+  notificationsSecret: ""
+
+config:
+  appBaseUrl: http://localhost:8081
+  corsOrigin: ""
+  logLevel: info
+  rateLimitMax: 300
+  claimTimeoutMinutes: 90
+  smtpFrom: "SaveAahar <no-reply@saveaahar.local>"
+  # DEMO ONLY. Make the new version fail a share of API calls or answer slowly, to show
+  # the canary analysis rolling it back and the AI incident assistant explaining why.
+  faults:
+    errorRate: "0"
+    latencyMs: "0"
+
+api:
+  replicas: 2
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 70
+
+# Canary release of the API with Argo Rollouts and automatic rollback from Prometheus metrics.
+# Turn off to get a plain Deployment (no Argo Rollouts or Prometheus needed).
+rollout:
+  enabled: true
+  steps:
+    - setWeight: 50
+    - pause: { duration: 90s }
+    - setWeight: 100
+  analysis:
+    prometheusAddress: http://kps-prometheus.monitoring.svc.cluster.local:9090
+    # The canary must keep at least this share of API calls free of 5xx errors...
+    minSuccessRate: "0.95"
+    # ...and answer 95% of calls within this many seconds.
+    maxP95Seconds: "0.75"
+    interval: 30s
+    count: 4
+    failureLimit: 1
+
+worker:
+  replicas: 1
+  intervalSeconds: 30
+  resources:
+    requests: { cpu: 20m, memory: 96Mi }
+    limits: { memory: 256Mi }
+
+web:
+  replicas: 2
+  resources:
+    requests: { cpu: 10m, memory: 16Mi }
+    limits: { memory: 64Mi }
+
+# Database migrations run as a Job before the new version starts (Argo CD Sync hook,
+# or a Helm post-install / pre-upgrade hook when installed with plain Helm).
+migrations:
+  enabled: true
+  # Load demo data into an empty database (handy for a demo, keep false for real use).
+  seedDemoData: false
+
+# Photos people upload.
+storage:
+  driver: local          # local (PVC) or s3 (Cloudflare R2, MinIO, any S3-compatible store)
+  persistence:
+    size: 2Gi
+    storageClass: ""
+  s3:
+    endpoint: ""
+    region: auto
+    bucket: ""
+    publicUrl: ""
+    # Secret with keys access-key-id and secret-access-key.
+    existingSecret: ""
+
+postgres:
+  # In-cluster Postgres 16 (fine for a single-node k3s). Set enabled: false and give
+  # externalSecret (key database-url) to use a managed database instead.
+  enabled: true
+  image: postgres:16-alpine
+  storage: 5Gi
+  storageClass: ""
+  externalSecret: ""
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }
+
+# ServiceMonitors, alerts (incl. SLO burn rate) and the Grafana dashboard. Needs kube-prometheus-stack.
+monitoring:
+  enabled: true
+  labels: {}
+  # Availability objective for API calls over 30 days.
+  sloTarget: 0.995
+
+networkPolicy:
+  enabled: true
+  # Namespace that runs Prometheus (allowed to scrape metrics).
+  monitoringNamespace: monitoring
+  # Other namespaces that may call the API directly (the AI incident assistant reads /version).
+  allowFromNamespaces: [incident-assistant]
+
+ingress:
+  enabled: false
+  className: ""
+  host: saveaahar.localtest.me
+  annotations: {}
+  tls: []
+
+# Small steady load inside the cluster so the canary analysis and alerts always have
+# traffic to judge, even when nobody is using the app. Turn off in a real launch.
+traffic:
+  enabled: false
+  image: busybox:1.37
+  everySeconds: 1
+  # Where to send the sample searches (Aligarh city centre by default).
+  lat: "27.8974"
+  lng: "78.0880"

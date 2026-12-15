@@ -1,0 +1,219 @@
+{{- $name := printf "%s-api" (include "saveaahar.fullname" .) }}
+{{- define "saveaahar.apiPod" -}}
+metadata:
+  labels: {{- include "saveaahar.selector" (dict "root" . "component" "api") | nindent 4 }}
+  annotations:
+    # Restart pods when the shared config changes.
+    checksum/faults: {{ printf "%v%v" .Values.config.faults.errorRate .Values.config.faults.latencyMs | sha256sum | trunc 12 }}
+spec:
+  {{- include "saveaahar.pullSecrets" . | nindent 2 }}
+  terminationGracePeriodSeconds: 30
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+  containers:
+    - name: api
+      image: {{ include "saveaahar.image" (dict "root" . "name" "api") }}
+      imagePullPolicy: {{ .Values.image.pullPolicy }}
+      env:
+        {{- include "saveaahar.env" . | nindent 8 }}
+        - name: PORT
+          value: "8080"
+        - name: TRUST_PROXY
+          value: "true"
+        - name: CORS_ORIGIN
+          value: {{ .Values.config.corsOrigin | quote }}
+        - name: RATE_LIMIT_MAX
+          value: {{ .Values.config.rateLimitMax | quote }}
+        - name: UPLOAD_DIR
+          value: /data/uploads
+        - name: FAULT_ERROR_RATE
+          value: {{ .Values.config.faults.errorRate | quote }}
+        - name: FAULT_LATENCY_MS
+          value: {{ .Values.config.faults.latencyMs | quote }}
+      ports:
+        - name: http
+          containerPort: 8080
+      startupProbe:
+        httpGet: { path: /healthz, port: http }
+        periodSeconds: 2
+        failureThreshold: 30
+      readinessProbe:
+        httpGet: { path: /readyz, port: http }
+        periodSeconds: 5
+      livenessProbe:
+        httpGet: { path: /healthz, port: http }
+        periodSeconds: 10
+        failureThreshold: 3
+      lifecycle:
+        # Give the Service a moment to stop sending traffic before the app starts draining.
+        preStop:
+          sleep: { seconds: 5 }
+      resources: {{- toYaml .Values.api.resources | nindent 8 }}
+      securityContext: {{- include "saveaahar.securityContext" . | nindent 8 }}
+      volumeMounts:
+        - { name: tmp, mountPath: /tmp }
+        {{- if eq .Values.storage.driver "local" }}
+        - { name: uploads, mountPath: /data/uploads }
+        {{- end }}
+  volumes:
+    - name: tmp
+      emptyDir: {}
+    {{- if eq .Values.storage.driver "local" }}
+    - name: uploads
+      persistentVolumeClaim:
+        claimName: {{ include "saveaahar.fullname" . }}-uploads
+    {{- end }}
+{{- end -}}
+{{- $pod := include "saveaahar.apiPod" . }}
+{{- if .Values.rollout.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: {{ $name }}
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.api.autoscaling.enabled }}
+  replicas: {{ .Values.api.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: {{- include "saveaahar.selector" (dict "root" . "component" "api") | nindent 6 }}
+  template: {{- $pod | nindent 4 }}
+  strategy:
+    canary:
+      # No service mesh needed: the canary share is set by how many pods run each version.
+      maxSurge: 1
+      maxUnavailable: 0
+      analysis:
+        # Runs in the background from the first step. Failing it aborts the rollout and
+        # Argo Rollouts scales the canary away, so users go back to the stable version.
+        templates:
+          - templateName: {{ $name }}-canary-health
+        startingStep: 1
+        args:
+          - name: canary-hash
+            valueFrom:
+              podTemplateHashValue: Latest
+      steps: {{- toYaml .Values.rollout.steps | nindent 8 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: {{ $name }}-canary-health
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+spec:
+  args:
+    - name: canary-hash
+  metrics:
+    - name: success-rate
+      interval: {{ .Values.rollout.analysis.interval }}
+      count: {{ .Values.rollout.analysis.count }}
+      failureLimit: {{ .Values.rollout.analysis.failureLimit }}
+      # No traffic yet counts as a pass; the traffic generator or real users provide it.
+      successCondition: "len(result) == 0 || isNaN(result[0]) || result[0] >= {{ .Values.rollout.analysis.minSuccessRate }}"
+      provider:
+        prometheus:
+          address: {{ .Values.rollout.analysis.prometheusAddress }}
+          query: |
+            sum(rate(saveaahar_http_request_duration_seconds_count{namespace="{{ .Release.Namespace }}",rollouts_pod_template_hash="{{ "{{" }}args.canary-hash{{ "}}" }}",route=~"/api/.*",status_code!~"5.."}[1m]))
+            /
+            sum(rate(saveaahar_http_request_duration_seconds_count{namespace="{{ .Release.Namespace }}",rollouts_pod_template_hash="{{ "{{" }}args.canary-hash{{ "}}" }}",route=~"/api/.*"}[1m]))
+    - name: p95-latency
+      interval: {{ .Values.rollout.analysis.interval }}
+      count: {{ .Values.rollout.analysis.count }}
+      failureLimit: {{ .Values.rollout.analysis.failureLimit }}
+      successCondition: "len(result) == 0 || isNaN(result[0]) || result[0] <= {{ .Values.rollout.analysis.maxP95Seconds }}"
+      provider:
+        prometheus:
+          address: {{ .Values.rollout.analysis.prometheusAddress }}
+          query: |
+            histogram_quantile(0.95, sum by (le) (rate(saveaahar_http_request_duration_seconds_bucket{namespace="{{ .Release.Namespace }}",rollouts_pod_template_hash="{{ "{{" }}args.canary-hash{{ "}}" }}",route=~"/api/.*"}[1m])))
+{{- else }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.api.autoscaling.enabled }}
+  replicas: {{ .Values.api.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: {{- include "saveaahar.selector" (dict "root" . "component" "api") | nindent 6 }}
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template: {{- $pod | nindent 4 }}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "saveaahar.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  selector: {{- include "saveaahar.selector" (dict "root" . "component" "api") | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {{- include "saveaahar.selector" (dict "root" . "component" "api") | nindent 6 }}
+{{- if .Values.api.autoscaling.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $name }}
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    {{- if .Values.rollout.enabled }}
+    apiVersion: argoproj.io/v1alpha1
+    kind: Rollout
+    {{- else }}
+    apiVersion: apps/v1
+    kind: Deployment
+    {{- end }}
+    name: {{ $name }}
+  minReplicas: {{ .Values.api.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.api.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: {{ .Values.api.autoscaling.targetCPUUtilizationPercentage }} }
+{{- end }}
+{{- if eq .Values.storage.driver "local" }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "saveaahar.fullname" . }}-uploads
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  # ReadWriteOnce: all API pods must share one node (true on single-node k3s).
+  # For several nodes use storage.driver: s3.
+  accessModes: ["ReadWriteOnce"]
+  {{- with .Values.storage.persistence.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.storage.persistence.size }}
+{{- end }}

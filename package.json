@@ -1,0 +1,13 @@
+{
+  "name": "saveaahar",
+  "private": true,
+  "description": "SaveAahar: connects surplus food from restaurants, events and hostels with volunteers and NGOs who deliver it to people in need.",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "build": "npm run build -w @saveaahar/shared && npm run build -w @saveaahar/api && npm run build -w @saveaahar/web",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": { "node": ">=22" }
+}

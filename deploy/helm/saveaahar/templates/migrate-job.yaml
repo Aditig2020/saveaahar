@@ -1,0 +1,50 @@
+{{- if .Values.migrations.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # A new name per image tag, so every release runs its migrations once.
+  name: {{ include "saveaahar.fullname" . }}-migrate-{{ .Values.image.tag | toString | replace "." "-" | trunc 20 | trimSuffix "-" }}
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+  annotations:
+    # Argo CD: run during the sync, after Postgres (wave -1) and before the app (wave 0+ ).
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "-1"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    # Plain Helm (CI end-to-end test): after install, before every upgrade.
+    helm.sh/hook: post-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 10
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {{- include "saveaahar.selector" (dict "root" . "component" "migrate") | nindent 8 }}
+    spec:
+      {{- include "saveaahar.pullSecrets" . | nindent 6 }}
+      restartPolicy: OnFailure
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000 }
+      containers:
+        - name: migrate
+          image: {{ include "saveaahar.image" (dict "root" . "name" "api") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              # Postgres may still be starting on the very first install.
+              until node dist/cli/migrate.js; do echo "waiting for the database"; sleep 3; done
+              {{- if .Values.migrations.seedDemoData }}
+              SEED_FORCE=true node dist/cli/seed.js --if-empty
+              {{- end }}
+          env:
+            {{- include "saveaahar.env" . | nindent 12 }}
+          resources:
+            requests: { cpu: 20m, memory: 96Mi }
+            limits: { memory: 256Mi }
+          securityContext: {{- include "saveaahar.securityContext" . | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+{{- end }}

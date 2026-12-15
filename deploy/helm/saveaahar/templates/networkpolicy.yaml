@@ -1,0 +1,73 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $root := . }}
+# Only the paths the app needs are open: anyone -> web, web -> api, api/worker/migrate -> postgres,
+# Prometheus -> metrics. Egress stays open (email, Telegram, web push, object storage).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "saveaahar.fullname" . }}-web
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "saveaahar.selector" (dict "root" . "component" "web") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{ port: 8080, protocol: TCP }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "saveaahar.fullname" . }}-api
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "saveaahar.selector" (dict "root" . "component" "api") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {{- include "saveaahar.selector" (dict "root" . "component" "web") | nindent 14 }}
+        - podSelector:
+            matchLabels: {{- include "saveaahar.selector" (dict "root" . "component" "traffic") | nindent 14 }}
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: {{ .Values.networkPolicy.monitoringNamespace }} }
+        {{- range .Values.networkPolicy.allowFromNamespaces }}
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: {{ . }} }
+        {{- end }}
+      ports: [{ port: 8080, protocol: TCP }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "saveaahar.fullname" . }}-worker
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "saveaahar.selector" (dict "root" . "component" "worker") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: {{ .Values.networkPolicy.monitoringNamespace }} }
+      ports: [{ port: 9091, protocol: TCP }]
+{{- if .Values.postgres.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "saveaahar.fullname" . }}-postgres
+  labels: {{- include "saveaahar.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "saveaahar.selector" (dict "root" . "component" "postgres") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range $c := list "api" "worker" "migrate" }}
+        - podSelector:
+            matchLabels: {{- include "saveaahar.selector" (dict "root" $root "component" $c) | nindent 14 }}
+        {{- end }}
+      ports: [{ port: 5432, protocol: TCP }]
+{{- end }}
+{{- end }}

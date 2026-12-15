@@ -1,0 +1,7 @@
+apiVersion: v2
+name: saveaahar
+description: SaveAahar surplus-food app (web, API with canary rollout, worker, Postgres) with monitoring, SLO alerts and network policies.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.30.0-0"
