@@ -1,0 +1,4 @@
+# Base images come from build args (NODE_IMAGE, NGINX_IMAGE) whose defaults carry explicit tags,
+# so DL3006 ("tag the image") is a false positive here.
+ignored:
+  - DL3006

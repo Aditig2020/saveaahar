@@ -35,7 +35,12 @@ ENV NODE_ENV=production \
     PORT=8080 \
     APP_VERSION=${VERSION} \
     UPLOAD_DIR=/data/uploads
-RUN mkdir -p /data/uploads && chown -R node:node /data
+# Take the latest Alpine fixes, and drop npm, npx, corepack and yarn: the app only needs node,
+# and their bundled packages are where most scanner findings in node images come from.
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn* \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg \
+ && mkdir -p /data/uploads && chown -R node:node /data
 WORKDIR /app
 COPY --from=deps --chown=node:node /src/node_modules ./node_modules
 COPY --from=build --chown=node:node /src/package.json ./package.json
