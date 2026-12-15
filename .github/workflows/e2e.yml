@@ -22,6 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: azure/setup-helm@v4
+        with: { version: v4.3.3 }
       - uses: helm/kind-action@v1
         with: { cluster_name: e2e }
       - name: Install the Argo Rollouts kubectl plugin
@@ -58,10 +59,13 @@ jobs:
           kubectl -n $NS create secret generic saveaahar-secrets \
             --from-literal=db-password="$(openssl rand -hex 16)" --from-literal=jwt-secret="$(openssl rand -hex 32)"
 
+      # Helm 4's default waiter can't read an Argo Rollout's health and reports it as Unknown,
+      # which also holds back the post-install migration hook. The legacy waiter skips CRDs;
+      # `kubectl argo rollouts status` below checks the Rollout itself.
       - name: 1. Install v1
         run: |
           helm install saveaahar deploy/helm/saveaahar -n $NS -f deploy/helm/saveaahar/ci/e2e-values.yaml \
-            --set image.tag=v1 --wait --timeout 10m
+            --set image.tag=v1 --wait=legacy --timeout 10m
           kubectl argo rollouts -n $NS status saveaahar-api --timeout 5m
           kubectl -n $NS port-forward svc/saveaahar-web 8081:80 >/dev/null 2>&1 &
           sleep 3
