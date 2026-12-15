@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Static PWA served by unprivileged nginx. /api and /uploads are proxied to API_UPSTREAM.
 ARG NODE_IMAGE=node:22-alpine
-ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.30-alpine
+ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.31-alpine
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /src
