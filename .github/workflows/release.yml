@@ -116,6 +116,8 @@ jobs:
           format: spdx-json
           output-file: sbom-${{ matrix.name }}.spdx.json
       - name: Attest SBOM
+        # Attestations and the public signature log are free for public repos; skip while private.
+        if: ${{ !github.event.repository.private }}
         uses: actions/attest-sbom@v2
         with:
           subject-name: ${{ steps.vars.outputs.image }}
@@ -124,7 +126,9 @@ jobs:
           push-to-registry: true
 
       - uses: sigstore/cosign-installer@v3
+        if: ${{ !github.event.repository.private }}
       - name: Sign image (keyless, GitHub OIDC)
+        if: ${{ !github.event.repository.private }}
         run: cosign sign --yes "${{ steps.vars.outputs.image }}@${{ steps.push.outputs.digest }}"
 
   promote:
