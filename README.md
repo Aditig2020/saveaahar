@@ -3,8 +3,7 @@
 **Leftover food, picked up before it goes to waste.** Restaurants, marriage halls and hostels post food
 they can't use. Nearby volunteers claim it and carry it to NGOs and shelters that have asked for meals.
 
-SaveAahar started as a college team project and never went live. This is a full rebuild, made to run in
-production: an API a future mobile app can use as is, a fast installable web app, and the delivery
+SaveAahar is built to run in production: an API a future mobile app can use as is, a fast installable web app, and the delivery
 pipeline, monitoring and canary releases around it.
 
 ## What people can do
@@ -90,8 +89,3 @@ deploys it with Argo CD on a laptop or live on Oracle Cloud.
 
 `/version` reports the running version, which the incident assistant uses when it explains an alert.
 `FAULT_ERROR_RATE` and `FAULT_LATENCY_MS` exist only to demonstrate a bad release and are off by default.
-
-## Credits
-
-The original SaveAahar was built by a team of five students. This rebuild keeps the name and the
-problem it set out to solve.
