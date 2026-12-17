@@ -6,7 +6,7 @@ metadata:
   name: {{ include "saveaahar.fullname" . }}-migrate-{{ .Values.image.tag | toString | replace "." "-" | trunc 20 | trimSuffix "-" }}
   labels: {{- include "saveaahar.labels" . | nindent 4 }}
   annotations:
-    # Argo CD: run during the sync, after Postgres (wave -1) and before the app (wave 0+ ).
+    # Argo CD: run during the sync, after Postgres (wave -2) and before the app (wave 0+).
     argocd.argoproj.io/hook: Sync
     argocd.argoproj.io/sync-wave: "-1"
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation

@@ -6,7 +6,9 @@ metadata:
   name: {{ $name }}
   labels: {{- include "saveaahar.labels" . | nindent 4 }}
   annotations:
-    argocd.argoproj.io/sync-wave: "-1"
+    # Argo CD: the database and its Service come up first (wave -2), so the migration Job (wave -1)
+    # can reach it. Without the Service in an early wave the Job waits forever.
+    argocd.argoproj.io/sync-wave: "-2"
 spec:
   serviceName: {{ $name }}
   replicas: 1
@@ -62,6 +64,8 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ $name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
   labels:
     {{- include "saveaahar.labels" . | nindent 4 }}
     app.kubernetes.io/component: postgres
