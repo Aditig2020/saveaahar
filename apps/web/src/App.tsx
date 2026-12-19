@@ -8,11 +8,12 @@ import { RequireAuth } from "./components/RequireAuth";
 import { AuthProvider } from "./hooks/useAuth";
 import { NotificationsProvider } from "./hooks/useNotifications";
 import { I18nProvider } from "./i18n";
-import { Landing } from "./pages/Landing";
 import { SignIn, SignUp } from "./pages/Auth";
 import { NotFound } from "./pages/NotFound";
 import { useAutoReveal } from "./hooks/useReveal";
+import { loadLanding } from "./lib/loadLanding";
 
+const Landing = lazy(loadLanding);
 const PostFood = lazy(() => import("./pages/PostFood"));
 const MyDonations = lazy(() => import("./pages/MyDonations"));
 const ListingDetail = lazy(() => import("./pages/ListingDetail"));

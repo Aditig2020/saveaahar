@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useApi } from "../api/context";
 import type { MockClient } from "../api/mock";
@@ -88,6 +88,17 @@ export function Layout() {
   const items = navFor(user?.role ?? null);
   const mainRef = useRef<HTMLElement>(null);
   const first = useRef(true);
+  const home = location.pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+
+  // The home page's header starts clear over the map and gets its backing once the page scrolls.
+  useEffect(() => {
+    if (!home) return;
+    const on = () => setScrolled(window.scrollY > 24);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, [home]);
 
   // Move focus to the page on navigation so screen-reader and keyboard users start at the top.
   useEffect(() => {
@@ -100,12 +111,12 @@ export function Layout() {
   }, [location.pathname]);
 
   return (
-    <div className={user ? "app has-bottom-nav" : "app"}>
+    <div className={user ? "app has-bottom-nav" : "app"} data-route={home ? "home" : undefined}>
       <a className="skip-link" href="#main">
         {t("common.skip")}
       </a>
       <MockBanner />
-      <header className="site-header">
+      <header className={home && scrolled ? "site-header is-scrolled" : "site-header"}>
         <div className="header-inner">
           <Link to={user ? roleHome(user.role) : "/"} className="brand" aria-label={t("header.home")}>
             <Logo />
@@ -154,13 +165,28 @@ export function Layout() {
       </main>
 
       <footer className="site-footer">
-        <p>
-          <strong>SaveAahar</strong> · {t("footer.tagline")}
-        </p>
-        <p className="footer-links">
-          <Link to="/impact">{t("nav.impact")}</Link>
-          {!user && <Link to="/signup">{t("auth.join")}</Link>}
-        </p>
+        <div className="footer-inner">
+          <div className="footer-row">
+            <p className="footer-tag">
+              <strong>SaveAahar</strong> · {t("footer.tagline")}
+            </p>
+            <p className="footer-links">
+              <Link to="/impact">{t("nav.impact")}</Link>
+              {!user && <Link to="/signup">{t("auth.join")}</Link>}
+            </p>
+          </div>
+          {home && (
+            <>
+              <p className="footer-word" aria-hidden="true">
+                <span className="footer-word-inner">SaveAahar</span>
+              </p>
+              <div className="footer-base mono">
+                <span>© SaveAahar</span>
+                <span className="footer-credits">{t("footer.credits")}</span>
+              </div>
+            </>
+          )}
+        </div>
       </footer>
 
       {user && (

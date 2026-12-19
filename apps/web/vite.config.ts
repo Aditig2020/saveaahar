@@ -24,8 +24,8 @@ export default defineConfig({
           scope: "/",
           display: "standalone",
           orientation: "portrait",
-          background_color: "#FFF9F0",
-          theme_color: "#2F6B3A",
+          background_color: "#F1EFE9",
+          theme_color: "#0F1311",
           categories: ["food", "social", "lifestyle"],
           icons: [
             { src: "/pwa-192.png", sizes: "192x192", type: "image/png" },

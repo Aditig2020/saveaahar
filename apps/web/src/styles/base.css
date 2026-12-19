@@ -17,7 +17,12 @@ body {
   font-size: var(--step-0);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-synthesis-weight: none;
   min-width: 320px;
+}
+html {
+  background: var(--bg);
 }
 
 :lang(hi) body,
@@ -28,9 +33,18 @@ html:lang(hi) {
 h1,
 h2,
 h3 {
-  line-height: 1.25;
+  font-family: var(--f-display);
+  font-weight: 500;
+  line-height: 1.2;
   margin: 0 0 var(--space-3);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+}
+:lang(hi) h1,
+:lang(hi) h2,
+:lang(hi) h3 {
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.35;
 }
 h1 {
   font-size: var(--step-3);
@@ -48,12 +62,18 @@ p:last-child {
   margin-bottom: 0;
 }
 
+/* Links: ink with a leaf underline that thickens on hover. */
 a {
-  color: var(--saffron-deep);
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--leaf);
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+  transition: text-decoration-thickness var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 a:hover {
   color: var(--ink);
+  text-decoration-thickness: 2px;
 }
 
 img {
@@ -69,11 +89,11 @@ textarea {
   color: inherit;
 }
 
-/* Visible focus everywhere, for keyboard users. */
+/* Visible focus everywhere, for keyboard users: a leaf ring. */
 :focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--r-s);
 }
 main:focus,
 h2[tabindex="-1"]:focus,
@@ -98,17 +118,33 @@ h2[tabindex="-1"]:focus,
 
 .skip-link {
   position: absolute;
-  left: var(--space-3);
+  left: var(--gutter);
   top: -100px;
   z-index: 100;
-  background: var(--ink);
-  color: var(--bg);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-sm);
+  background: var(--solid-bg);
+  color: var(--solid-fg);
+  padding: 10px 16px;
+  border-radius: var(--r-m);
+  font-weight: 500;
+  text-decoration: none;
 }
 .skip-link:focus {
   top: var(--space-3);
-  color: var(--bg);
+  color: var(--solid-fg);
+}
+
+/* Small uppercase mono labels: section keys, figures, captions. Hindi is never uppercased or letter-spaced. */
+.mono {
+  font-family: var(--f-mono);
+  font-size: var(--t-label);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:lang(hi) .mono {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: calc(var(--t-label) * 1.12);
 }
 
 .muted {

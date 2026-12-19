@@ -1,62 +1,121 @@
-/* Design tokens: warm saffron and leaf green on off-white. All text pairs meet WCAG AA. */
+/*
+ * Design tokens: "Live neighbourhood". Night is a graphite map with one leaf-green signal; day is the same map on
+ * pale stone paper with graphite ink. Saffron and steel are status colours only (waiting for pickup, shelter / NGO).
+ * The first block holds the system's own names; the second keeps every older token name working by pointing it at
+ * the new values, so screens that have not been redesigned yet still render. All text pairs meet WCAG AA.
+ */
 :root {
-  --bg: #fff9f0;
-  --surface: #ffffff;
-  --surface-2: #fdf3e4;
-  --surface-3: #f8e9d4;
-  --ink: #2b2118;
-  --ink-muted: #6b5646;
-  --line: #eadbc8;
-  --line-strong: #d6c1a7;
+  /* ---- colour roles (day) ---- */
+  --ground: #f1efe9;
+  --raised: #fbfaf7;
+  --raised-2: #e9e6de;
+  --raised-3: #dfdbd1;
+  --hair: #d8d4ca;
+  --hair-2: #bfbaae;
+  --text: #121614;
+  --text-2: #424d47;
+  --text-muted: #56625b;
+  /* Signal: arcs, active pins, focus, the one accent. Never a large fill. --leaf-ink is the text-level shade. */
+  --leaf: #2f9a52;
+  --leaf-ink: #1b6634;
+  --leaf-tint: #e2efe3;
+  --status-wait: #c46a0c;
+  --status-wait-ink: #8f4a05;
+  --status-wait-tint: #f6e6d2;
+  --steel: #3c6fae;
+  --steel-ink: #2b5689;
+  --steel-tint: #e1e9f3;
+  --nonveg-ink: #9a3b1d;
+  --danger: #b42318;
+  --danger-tint: #f8e4e1;
+  --solid-bg: #121614;
+  --solid-fg: #f6f5f1;
+  --solid-bg-hover: #2a312d;
+  --veil: 241, 239, 233;
 
-  --saffron: #e07b12;
-  --saffron-strong: #b45309;
-  --saffron-deep: #92400e;
-  --saffron-soft: #fde7c8;
-  --green: #2f6b3a;
-  --green-deep: #24542d;
-  --green-soft: #e3f0e1;
-  --red: #b42318;
-  --red-soft: #fdecea;
-  --amber-soft: #fff4d6;
-  --blue: #1f5fad;
-  --blue-soft: #e5eefa;
-  --nonveg: #8b3a1a;
-  --focus: #1f5fad;
+  /* ---- type ---- */
+  --f-display: "Space Grotesk", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-body: "IBM Plex Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, "Nirmala UI", "Mangal", sans-serif;
+  --f-mono: "IBM Plex Mono", "Noto Sans Devanagari", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --t-hero: clamp(44px, 6.1vw, 104px);
+  --t-sec: clamp(36px, 4.6vw, 76px);
+  --t-ngo: clamp(46px, 7.6vw, 136px);
+  --t-statement: clamp(25px, 2.9vw, 46px);
+  --t-num: clamp(46px, 5.6vw, 96px);
+  --t-lead: clamp(17px, 1.3vw, 19.5px);
+  --t-label: 11.5px;
+
+  /* ---- space and shape ---- */
+  --gutter: clamp(20px, 4vw, 56px);
+  --sec-pad: clamp(96px, 13vw, 192px);
+  --max: 1440px;
+  --r-s: 4px;
+  --r-m: 8px;
+  --r-l: 14px;
+
+  /* ---- motion ---- */
+  --e-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --e-inout: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* =========================================================================================
+     Older token names, mapped onto the new system (used by screens not yet redesigned).
+     ========================================================================================= */
+  --bg: var(--ground);
+  --surface: var(--raised);
+  --surface-2: var(--raised-2);
+  --surface-3: var(--raised-3);
+  --ink: var(--text);
+  --ink-muted: var(--text-2);
+  --line: var(--hair);
+  --line-strong: var(--hair-2);
+
+  --saffron: var(--status-wait);
+  --saffron-strong: var(--status-wait);
+  --saffron-deep: var(--status-wait-ink);
+  --saffron-soft: var(--status-wait-tint);
+  --green: var(--leaf-ink);
+  --green-deep: var(--leaf-ink);
+  --green-soft: var(--leaf-tint);
+  --red: var(--danger);
+  --red-soft: var(--danger-tint);
+  --amber-soft: #f4ead3;
+  --blue: var(--steel-ink);
+  --blue-soft: var(--steel-tint);
+  --nonveg: var(--nonveg-ink);
+  --focus: var(--leaf-ink);
 
   /* Solid fills behind white text. They stay the same in the night theme so the white text keeps its contrast. */
-  --fill-saffron: #b45309;
-  --fill-saffron-deep: #92400e;
-  --fill-green: #2f6b3a;
-  --fill-green-deep: #24542d;
+  --fill-saffron: #a14d0a;
+  --fill-saffron-deep: #833d06;
+  --fill-green: #22703c;
+  --fill-green-deep: #1a5a30;
   --fill-red: #b42318;
 
-  /* Lines and tints that the night theme swaps. */
-  --header-bg: rgba(255, 249, 240, 0.94);
-  --line-saffron: #f4c98f;
-  --line-blue: #bcd0ee;
-  --line-green: #b9d8b4;
-  --line-red: #f3c2bc;
-  --line-amber: #f1d89a;
-  --text-blue: #1b4f8f;
-  --text-amber: #7a4b05;
-  --purple-soft: #efe6fb;
-  --line-purple: #d3c1ef;
-  --text-purple: #5b2f99;
-  --grey-soft: #f1ece6;
-  --text-grey: #5d5147;
-  --tint-saffron: #fff3e1;
-  --tint-green: #eef7ec;
-  --tint-unread: #fffaf2;
+  --header-bg: rgba(241, 239, 233, 0.86);
+  --line-saffron: #e8c79f;
+  --line-blue: #b9cbe3;
+  --line-green: #b3d3b9;
+  --line-red: #efc0b9;
+  --line-amber: #e3cf9c;
+  --text-blue: var(--steel-ink);
+  --text-amber: #6f4806;
+  --purple-soft: #ebe5f3;
+  --line-purple: #cfc2e3;
+  --text-purple: #563083;
+  --grey-soft: #e9e6de;
+  --text-grey: #4d5650;
+  --tint-saffron: #f8eee1;
+  --tint-green: #e9f2ea;
+  --tint-unread: #f7f5ef;
 
-  --radius-sm: 10px;
-  --radius: 16px;
-  --radius-lg: 24px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(80, 50, 20, 0.06);
-  --shadow: 0 2px 6px rgba(80, 50, 20, 0.06), 0 8px 24px rgba(80, 50, 20, 0.06);
+  --shadow-sm: 0 1px 2px rgba(18, 22, 20, 0.06);
+  --shadow: 0 2px 6px rgba(18, 22, 20, 0.05), 0 12px 32px rgba(18, 22, 20, 0.07);
 
-  --font: "Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, "Nirmala UI", "Mangal", sans-serif;
+  --font: var(--f-body);
   --step--1: 0.875rem;
   --step-0: 1rem;
   --step-1: 1.125rem;
@@ -72,58 +131,60 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  --header-h: 60px;
+  --header-h: 64px;
   --bottom-nav-h: 64px;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease: var(--e-out);
   --dur: 220ms;
   --dur-slow: 700ms;
 }
 
-/* Night theme: warm near-black, cream text, lighter saffron and green for text. All text pairs meet WCAG AA. */
+/* Night: the demo's graphite map. */
 :root[data-theme="dark"] {
-  --bg: #15110d;
-  --surface: #1f1914;
-  --surface-2: #28201a;
-  --surface-3: #322820;
-  --ink: #f6eee3;
-  --ink-muted: #c6b6a4;
-  --line: #3b3027;
-  --line-strong: #56483b;
+  --ground: #0f1311;
+  --raised: #171c19;
+  --raised-2: #1d2420;
+  --raised-3: #252d28;
+  --hair: #262e29;
+  --hair-2: #3a443e;
+  --text: #eef3ef;
+  --text-2: #a3b1a8;
+  --text-muted: #8a978f;
+  --leaf: #7cd992;
+  --leaf-ink: #7cd992;
+  --leaf-tint: #18291d;
+  --status-wait: #f2a24b;
+  --status-wait-ink: #f2a24b;
+  --status-wait-tint: #2c2216;
+  --steel: #7fa7d9;
+  --steel-ink: #8fb3e0;
+  --steel-tint: #172231;
+  --nonveg-ink: #e58a6b;
+  --danger: #ff8b7f;
+  --danger-tint: #35191a;
+  --solid-bg: #eef3ef;
+  --solid-fg: #0f1311;
+  --solid-bg-hover: #ffffff;
+  --veil: 15, 19, 17;
 
-  --saffron: #f0912e;
-  --saffron-strong: #f5a54a;
-  --saffron-deep: #fbbf72;
-  --saffron-soft: #3a2a17;
-  --green: #74c27c;
-  --green-deep: #93d39a;
-  --green-soft: #1c2e1f;
-  --red: #ff8b7f;
-  --red-soft: #3a1d1a;
-  --amber-soft: #352b14;
-  --blue: #8cb8f0;
-  --blue-soft: #172538;
-  --nonveg: #e9a07c;
-  --focus: #8cb8f0;
+  --amber-soft: #2a2414;
+  --header-bg: rgba(15, 19, 17, 0.86);
+  --line-saffron: #5e4220;
+  --line-blue: #2c435f;
+  --line-green: #2f5238;
+  --line-red: #6e322b;
+  --line-amber: #5b4a1f;
+  --text-amber: #f0cf86;
+  --purple-soft: #231d2e;
+  --line-purple: #433759;
+  --text-purple: #cdb6f0;
+  --grey-soft: #1d2420;
+  --text-grey: #b4c0b8;
+  --tint-saffron: #211b14;
+  --tint-green: #142019;
+  --tint-unread: #18201b;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
-
-  --header-bg: rgba(21, 17, 13, 0.92);
-  --line-saffron: #6b4719;
-  --line-blue: #2f4c72;
-  --line-green: #345a39;
-  --line-red: #6e322b;
-  --line-amber: #6a5420;
-  --text-blue: #a9cbf5;
-  --text-amber: #f3cf7d;
-  --purple-soft: #2a2038;
-  --line-purple: #4c3a6a;
-  --text-purple: #cfb5f5;
-  --grey-soft: #2b2520;
-  --text-grey: #cbbcab;
-  --tint-saffron: #2a1f14;
-  --tint-green: #19261b;
-  --tint-unread: #241c14;
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 48px rgba(0, 0, 0, 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {
