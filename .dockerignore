@@ -8,3 +8,4 @@
 .git
 deploy/helm
 *.log
+design-demos

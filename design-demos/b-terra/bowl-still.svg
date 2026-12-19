@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320">
+  <defs>
+    <pattern id="d1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><circle cx="3.5" cy="3.5" r="2.4" fill="#C2673D"/></pattern>
+    <pattern id="d2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(67)"><circle cx="3.5" cy="3.5" r="1.9" fill="#6B3A22"/></pattern>
+    <pattern id="s" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.6" fill="#3F3022"/></pattern>
+    <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="m"><rect width="400" height="320" fill="url(#fade)"/></mask>
+  </defs>
+  <ellipse cx="200" cy="292" rx="150" ry="18" fill="url(#s)" opacity=".55"/>
+  <path d="M38 120 C 44 220, 120 282, 200 284 C 282 282, 356 220, 362 120 Z" fill="#F2DCC2"/>
+  <path d="M38 120 C 44 220, 120 282, 200 284 C 282 282, 356 220, 362 120 Z" fill="url(#d1)"/>
+  <path d="M38 120 C 44 220, 120 282, 200 284 C 282 282, 356 220, 362 120 Z" fill="url(#d2)" mask="url(#m)"/>
+  <ellipse cx="200" cy="120" rx="162" ry="46" fill="#F2DCC2"/>
+  <ellipse cx="200" cy="120" rx="162" ry="46" fill="url(#d1)" opacity=".9"/>
+  <ellipse cx="200" cy="124" rx="146" ry="36" fill="#F7F1E6"/>
+  <g fill="#FBF6EA" stroke="#C9B99E" stroke-width="1">
+    <ellipse cx="160" cy="118" rx="7" ry="3" transform="rotate(20 160 118)"/><ellipse cx="190" cy="112" rx="7" ry="3" transform="rotate(-30 190 112)"/>
+    <ellipse cx="222" cy="120" rx="7" ry="3" transform="rotate(60 222 120)"/><ellipse cx="246" cy="114" rx="7" ry="3" transform="rotate(5 246 114)"/>
+    <ellipse cx="176" cy="130" rx="7" ry="3" transform="rotate(-70 176 130)"/><ellipse cx="208" cy="132" rx="7" ry="3" transform="rotate(35 208 132)"/>
+    <ellipse cx="134" cy="126" rx="7" ry="3" transform="rotate(-10 134 126)"/><ellipse cx="266" cy="126" rx="7" ry="3" transform="rotate(80 266 126)"/>
+  </g>
+</svg>

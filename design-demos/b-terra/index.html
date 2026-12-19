@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#EFE7D8">
+<title>SaveAahar · Haath se haath (design demo B)</title>
+  <meta name="claude:search" content="A design demo for SaveAahar&#39;s home page in a warm earthy style: a 3D terracotta bowl fills with rice as you scroll through how food rescue works. Light linen paper with clay and green accents and a printed halftone look. Interactive 3D landing page mock-up.">
+<meta name="description" content="Design demo B for SaveAahar, a food rescue web app. Not the live app.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Karla:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Serif+Devanagari:wght@500;600;700&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="../vendor/lenis.css">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>
+<script src="../vendor/gsap.min.js" defer></script>
+<script src="../vendor/ScrollTrigger.min.js" defer></script>
+<script src="../vendor/SplitText.min.js" defer></script>
+<script src="../vendor/lenis.min.js" defer></script>
+<script type="module" src="./main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Preloader: hands off into the hero intro -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-inner">
+    <svg class="loader-mark" viewBox="0 0 64 64" width="92" height="92"><rect width="64" height="64" rx="14" fill="#2F6B3A"/><g transform="translate(6.4 7) scale(0.8)" fill="none" stroke="#FFF9F0" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 25 C24.8 20.6 23.4 14.8 27.2 13.2 C29.7 12.2 31.4 13.8 32 15.4 C32.6 13.8 34.3 12.2 36.8 13.2 C40.6 14.8 39.2 20.6 32 25 Z" fill="#FFF9F0" stroke-width="1.6"/><path d="M18 30.5 H46"/><path d="M20 30.5 C21.6 36.2 26 38.6 32 38.6 C38 38.6 42.4 36.2 44 30.5"/><path d="M29.6 57 C21 55 11.5 48 7.2 35.5 C6.4 32.6 10 31.2 11.6 33.8 C15.5 40.5 21.5 43.6 29.6 44.2"/><path d="M34.4 57 C43 55 52.5 48 56.8 35.5 C57.6 32.6 54 31.2 52.4 33.8 C48.5 40.5 42.5 43.6 34.4 44.2"/></g></svg>
+    <p class="loader-word">SaveAahar</p>
+    <p class="loader-hi" lang="hi">हाथ से हाथ</p>
+    <div class="loader-meter"><span class="loader-bar"></span></div>
+    <p class="loader-count"><span id="loaderNum">0</span>%</p>
+  </div>
+  <svg class="loader-edge" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path class="edge-fiber"/><path class="edge-paper"/></svg>
+</div>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="paper-grain" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span class="cursor-grain"></span><span class="cursor-ring"><span class="cursor-label"></span></span></div>
+<p class="demo-tag">Design demo B · not the live app</p>
+
+<header class="site-head" id="siteHead">
+  <a class="brand" href="#top" aria-label="SaveAahar home">
+    <svg class="brand-mark" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2F6B3A"/><g transform="translate(6.4 7) scale(0.8)" fill="none" stroke="#FFF9F0" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 25 C24.8 20.6 23.4 14.8 27.2 13.2 C29.7 12.2 31.4 13.8 32 15.4 C32.6 13.8 34.3 12.2 36.8 13.2 C40.6 14.8 39.2 20.6 32 25 Z" fill="#FFF9F0" stroke-width="1.6"/><path d="M18 30.5 H46"/><path d="M20 30.5 C21.6 36.2 26 38.6 32 38.6 C38 38.6 42.4 36.2 44 30.5"/><path d="M29.6 57 C21 55 11.5 48 7.2 35.5 C6.4 32.6 10 31.2 11.6 33.8 C15.5 40.5 21.5 43.6 29.6 44.2"/><path d="M34.4 57 C43 55 52.5 48 56.8 35.5 C57.6 32.6 54 31.2 52.4 33.8 C48.5 40.5 42.5 43.6 34.4 44.2"/></g></svg>
+    <span class="brand-word">SaveAahar</span>
+  </a>
+  <nav class="top-nav" aria-label="Main">
+    <a class="nav-link" href="#how" data-i18n="landing.howTitle">How it works</a>
+    <a class="nav-link" href="https://saveaahar.duckdns.org/impact" data-i18n="nav.impact">Impact</a>
+    <a class="nav-link" href="https://saveaahar.duckdns.org/signin" data-i18n="auth.signIn">Sign in</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false" lang="hi">हिं</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 01 HERO -->
+  <section class="sec hero" id="top" data-sec="hero" aria-labelledby="heroTitle">
+    <div class="hero-ghost" aria-hidden="true" lang="hi" data-speed="0.35">आहार</div>
+    <div class="sec-inner hero-grid">
+      <div class="hero-copy">
+        <p class="label"><span class="label-idx">01</span><span class="label-rule"></span><span data-i18n="landing.eyebrow">Food rescue for your neighbourhood</span></p>
+        <h1 class="hero-title" id="heroTitle" data-i18n-html="landing.title">Extra food? Let it reach someone <span class="mark">hungry.<svg class="mark-line" viewBox="0 0 220 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15 C 30 7, 52 20, 82 12 S 140 6, 170 13 S 205 16, 217 9"/></svg></span></h1>
+        <p class="lead" data-i18n="landing.lead">Restaurants, weddings, hostels and homes post food they can't use. Volunteers and NGOs nearby pick it up and deliver it to people who need it.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary magnetic" href="https://saveaahar.duckdns.org/donate/new" data-cursor="Post">
+            <span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11h16M5.5 11c.6 4 3 6 6.5 6s5.9-2 6.5-6M9 21h6"/><path d="M12 3v4M9.5 5.5 12 3l2.5 2.5"/></svg></span>
+            <span data-i18n="landing.ctaDonate">I have extra food</span>
+          </a>
+          <a class="btn btn-ghost magnetic" href="https://saveaahar.duckdns.org/near" data-cursor="Help">
+            <span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 15V8h11v7M14 10h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
+            <span data-i18n="landing.ctaHelp">I want to help deliver</span>
+          </a>
+        </div>
+        <p class="ngo-line"><span data-i18n="landing.ngoLine">Run an NGO or shelter?</span> <a class="link" href="https://saveaahar.duckdns.org/signup" data-i18n="landing.ngoLink">Ask for food here</a></p>
+      </div>
+      <div class="hero-stage">
+        <div class="slot" data-slot="hero"></div>
+        <p class="fig-cap"><span class="fig-n">fig. 1</span> <span data-i18n="fig.hero">A hand-thrown bowl, still empty. Move your cursor over it.</span></p>
+      </div>
+    </div>
+    <div class="hero-foot sec-inner">
+      <p class="hero-motto"><span lang="hi">हाथ से हाथ</span> <span class="dot" aria-hidden="true"></span> <span>hand to hand</span></p>
+      <p class="scroll-hint"><span class="scroll-line" aria-hidden="true"><span></span></span><span data-i18n="hint.scroll">Scroll to fill the bowl</span></p>
+    </div>
+  </section>
+
+  <!-- 02 WHY IT MATTERS -->
+  <section class="sec why" id="why" data-sec="why" aria-labelledby="whyTitle">
+    <div class="sec-bg bg-raised">
+      <svg class="edge edge-top" data-edge="torn" data-seed="3" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path class="edge-fiber"/><path class="edge-paper"/></svg>
+      <svg class="edge edge-bottom" data-edge="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path class="edge-paper"/></svg>
+    </div>
+    <div class="sec-inner why-grid">
+      <div class="why-stage">
+        <div class="slot" data-slot="why"></div>
+        <p class="fig-cap"><span class="fig-n">fig. 2</span> <span data-i18n="fig.why">Tipped over. Good food falls straight past it.</span></p>
+      </div>
+      <div class="why-copy">
+        <p class="label"><span class="label-idx">02</span><span class="label-rule"></span><span>FAO</span></p>
+        <h2 class="sec-title split" id="whyTitle" data-i18n="landing.problemTitle">Why it matters</h2>
+        <div class="bigfig" aria-hidden="true">
+          <span class="bigfig-num" data-speed="-0.25">1.3</span>
+          <span class="bigfig-unit" data-i18n-html="fig.tonnes">billion tonnes<br>every year</span>
+        </div>
+        <div class="third" aria-hidden="true">
+          <div class="third-bar"><span class="seg seg-a"></span><span class="seg seg-b"></span><span class="seg seg-lost"></span></div>
+          <div class="third-key"><span data-i18n="fig.third">about one-third</span><span class="third-lost" data-i18n="fig.lost">lost or wasted</span></div>
+        </div>
+        <blockquote class="fao">
+          <p class="fill-words" data-i18n="landing.fao">The FAO estimates that 1.3 billion tonnes of food, about one-third of all food produced for people, is lost or wasted every year.</p>
+          <footer><cite data-i18n="landing.faoSource">Food and Agriculture Organization of the United Nations (FAO)</cite></footer>
+        </blockquote>
+        <p class="body reveal" data-i18n="landing.problemBody">A lot of that is good, cooked food thrown away after a party or a busy day. SaveAahar helps it reach people nearby while it is still fresh.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 HOW IT WORKS (pinned on desktop) -->
+  <section class="sec how" id="how" data-sec="how" aria-labelledby="howTitle">
+    <div class="how-pin">
+      <div class="sec-inner how-wrap">
+        <div class="how-head">
+          <p class="label"><span class="label-idx">03</span><span class="label-rule"></span><span lang="hi">हाथ से हाथ</span></p>
+          <h2 class="sec-title split" id="howTitle" data-i18n="landing.howTitle">How it works</h2>
+          <p class="how-count" aria-hidden="true"><span class="how-cur">01</span><span class="how-sep">/</span><span>03</span></p>
+        </div>
+        <div class="how-grid">
+          <div class="path path-donor">
+            <p class="path-tag"><span class="tag-dot"></span><span data-i18n="tag.donor">Donor</span></p>
+            <h3 class="path-title" data-i18n="landing.forDonors">If you have extra food</h3>
+            <ol class="steps">
+              <li class="step is-active"><span class="step-n">01</span><div class="step-body"><h4 data-i18n="landing.donor1">Post it in a minute</h4><div class="step-more"><p data-i18n="landing.donor1b">Say what it is, how many people it can feed, and when it can be picked up.</p></div></div></li>
+              <li class="step"><span class="step-n">02</span><div class="step-body"><h4 data-i18n="landing.donor2">A volunteer claims it</h4><div class="step-more"><p data-i18n="landing.donor2b">Someone nearby says “I'll pick it up”. You see who is coming.</p></div></div></li>
+              <li class="step"><span class="step-n">03</span><div class="step-body"><h4 data-i18n="landing.donor3">See where it went</h4><div class="step-more"><p data-i18n="landing.donor3b">You get a message when the food is delivered, and how many people it fed.</p></div></div></li>
+            </ol>
+          </div>
+          <div class="how-stage">
+            <svg class="handoff" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><path class="handoff-track" d="M8 120 C 90 18, 310 18, 392 120"/><path class="handoff-draw" d="M8 120 C 90 18, 310 18, 392 120"/></svg>
+            <div class="slot" data-slot="how"></div>
+            <p class="fig-cap fig-center"><span class="fig-n">fig. 3</span> <span data-i18n="fig.how">Passed hand to hand, filling as it goes.</span></p>
+          </div>
+          <div class="path path-vol">
+            <p class="path-tag"><span class="tag-dot"></span><span data-i18n="tag.vol">Volunteer</span></p>
+            <h3 class="path-title" data-i18n="landing.forVolunteers">If you want to help</h3>
+            <ol class="steps">
+              <li class="step is-active"><span class="step-n">01</span><div class="step-body"><h4 data-i18n="landing.vol1">See food near you</h4><div class="step-more"><p data-i18n="landing.vol1b">A list and a map of food waiting for pickup, closest first.</p></div></div></li>
+              <li class="step"><span class="step-n">02</span><div class="step-body"><h4 data-i18n="landing.vol2">Claim and pick up</h4><div class="step-more"><p data-i18n="landing.vol2b">Tap to claim, get directions, and collect it before the time runs out.</p></div></div></li>
+              <li class="step"><span class="step-n">03</span><div class="step-body"><h4 data-i18n="landing.vol3">Deliver and mark done</h4><div class="step-more"><p data-i18n="landing.vol3b">Take it to a shelter or people in need, then tell us how many you fed.</p></div></div></li>
+            </ol>
+          </div>
+        </div>
+        <div class="how-rail" aria-hidden="true"><span class="rail-fill"></span><span class="rail-node n1"></span><span class="rail-node n2"></span><span class="rail-node n3"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 LIVE COUNTERS -->
+  <section class="sec live" id="impact" data-sec="live" aria-labelledby="liveTitle">
+    <div class="sec-bg bg-raised">
+      <svg class="edge edge-top" data-edge="torn" data-seed="7" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path class="edge-fiber"/><path class="edge-paper"/></svg>
+      <div class="sun" aria-hidden="true" data-speed="0.2"></div>
+    </div>
+    <div class="sec-inner live-grid">
+      <div class="live-copy">
+        <p class="label"><span class="label-idx">04</span><span class="label-rule"></span><span data-i18n="nav.impact">Impact</span></p>
+        <h2 class="sec-title split" id="liveTitle" data-i18n="landing.liveTitle">So far on SaveAahar</h2>
+        <dl class="counters">
+          <div class="counter"><dt data-i18n="impact.meals">Meals delivered</dt><dd><span class="num" data-count="12480">12,480</span></dd></div>
+          <div class="counter"><dt data-i18n="impact.donations">Donations completed</dt><dd><span class="num" data-count="1136">1,136</span></dd></div>
+          <div class="counter"><dt data-i18n="impact.volunteers">Volunteers who delivered</dt><dd><span class="num" data-count="214">214</span></dd></div>
+          <div class="counter"><dt data-i18n="impact.kgSaved">Food saved</dt><dd><span class="num" data-count="4992">4,992</span><span class="unit"> kg</span></dd></div>
+        </dl>
+        <p class="sample-note"><span class="sample-dot" aria-hidden="true"></span>Sample figures for this demo. The app shows live counts.</p>
+        <p class="kg-note"><span data-i18n="impact.kgNote">Food saved is an estimate: 0.4 kg per plate.</span> <a class="link" href="https://saveaahar.duckdns.org/impact" data-i18n="landing.seeImpact">See full impact</a></p>
+      </div>
+      <div class="live-stage">
+        <div class="slot" data-slot="live"></div>
+        <p class="fig-cap"><span class="fig-n">fig. 4</span> <span data-i18n="fig.live">Full, and heaped over the rim.</span></p>
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span class="mq">Good food should feed people, not bins.</span><span class="mq-grain"></span><span class="mq" lang="hi">अच्छा खाना लोगों का पेट भरे, कूड़ेदान नहीं।</span><span class="mq-grain"></span>
+        <span class="mq">Good food should feed people, not bins.</span><span class="mq-grain"></span><span class="mq" lang="hi">अच्छा खाना लोगों का पेट भरे, कूड़ेदान नहीं।</span><span class="mq-grain"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 SAFE AND SIMPLE -->
+  <section class="sec trust" id="trust" data-sec="trust" aria-labelledby="trustTitle">
+    <div class="sec-bg bg-linen">
+      <svg class="edge edge-top" data-edge="torn" data-seed="11" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path class="edge-fiber"/><path class="edge-paper"/></svg>
+    </div>
+    <div class="sec-inner trust-grid">
+      <div class="trust-head">
+        <p class="label"><span class="label-idx">05</span><span class="label-rule"></span><span data-i18n="tag.trust">Trust</span></p>
+        <h2 class="sec-title split" id="trustTitle" data-i18n="landing.trustTitle">Safe and simple</h2>
+        <div class="slot slot-trust" data-slot="trust"></div>
+      </div>
+      <ul class="trust-list">
+        <li class="trust-row">
+          <span class="trust-n">i</span>
+          <span class="trust-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5 9 11v11c0 10 6.5 17 15 21 8.5-4 15-11 15-21V11L24 5Z"/><path d="m17 24 5 5 9-10"/></svg></span>
+          <p class="trust-text" data-i18n="landing.trust1">NGOs and food businesses can get a verified badge after we check their registration.</p>
+          <span class="trust-tag" data-i18n="tag.t1">Verified badge</span>
+        </li>
+        <li class="trust-row">
+          <span class="trust-n">ii</span>
+          <span class="trust-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="7" width="28" height="35" rx="3"/><path d="M18 7v4h12V7M16 20l3 3 5-5M16 31l3 3 5-5M28 21h5M28 32h5"/></svg></span>
+          <p class="trust-text" data-i18n="landing.trust2">Donors confirm a short food-safety checklist before cooked food is shared.</p>
+          <span class="trust-tag" data-i18n="tag.t2">Safety checklist</span>
+        </li>
+        <li class="trust-row">
+          <span class="trust-n">iii</span>
+          <span class="trust-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="6"/><path d="M12 40c1-8 6-12 12-12s11 4 12 12"/><path d="M34 9l3 3 6-6"/></svg></span>
+          <p class="trust-text" data-i18n="landing.trust3">Only one person can claim each donation, so nobody makes a wasted trip.</p>
+          <span class="trust-tag" data-i18n="tag.t3">One claim each</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 06 NGO CALL -->
+  <section class="sec ngo" id="ngo" data-sec="ngo" aria-labelledby="ngoTitle">
+    <div class="sec-bg bg-moss">
+      <svg class="edge edge-top" data-edge="hand" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path class="edge-paper"/></svg>
+    </div>
+    <div class="sec-inner ngo-grid">
+      <div class="ngo-copy">
+        <p class="label label-inv"><span class="label-idx">06</span><span class="label-rule"></span><span>NGO</span></p>
+        <h2 class="ngo-title split" id="ngoTitle" data-i18n="landing.ngoLine">Run an NGO or shelter?</h2>
+        <p class="ngo-body" data-i18n="signup.ngoBody">We feed people in need and can receive or collect food.</p>
+        <a class="btn btn-linen magnetic" href="https://saveaahar.duckdns.org/signup" data-cursor="Ask">
+          <span data-i18n="landing.ngoLink">Ask for food here</span>
+          <span class="btn-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+      </div>
+      <div class="ngo-stage"><div class="slot" data-slot="ngo"></div></div>
+    </div>
+  </section>
+</main>
+
+<footer class="sec foot" data-sec="foot">
+  <div class="sec-bg bg-soil">
+    <svg class="edge edge-top" data-edge="torn" data-seed="19" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path class="edge-fiber"/><path class="edge-paper"/></svg>
+  </div>
+  <div class="foot-inner sec-inner">
+    <div class="foot-top">
+      <p class="foot-tag" data-i18n="footer.tagline">Good food should feed people, not bins.</p>
+      <div class="slot slot-foot" data-slot="foot"></div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="https://saveaahar.duckdns.org/donate/new" data-i18n="landing.ctaDonate">I have extra food</a>
+        <a href="https://saveaahar.duckdns.org/near" data-i18n="landing.ctaHelp">I want to help deliver</a>
+        <a href="https://saveaahar.duckdns.org/impact" data-i18n="nav.impact">Impact</a>
+        <a href="https://saveaahar.duckdns.org/signup" data-i18n="auth.join">Join SaveAahar</a>
+        <a href="https://saveaahar.duckdns.org/signin" data-i18n="auth.signIn">Sign in</a>
+      </nav>
+    </div>
+    <p class="giant" aria-hidden="true"><span class="giant-word">SaveAahar</span></p>
+    <div class="credits">
+      <p><strong>Credits.</strong> 3D bowl, rice and print shader made in code for this demo with three.js (MIT); no downloaded models, textures or photos. Motion: GSAP with ScrollTrigger and SplitText (GreenSock standard licence), Lenis (MIT). Type: Young Serif, Karla, DM Mono, Noto Serif Devanagari and Noto Sans Devanagari (SIL Open Font License) via Google Fonts. Food loss figure: FAO.</p>
+      <p class="credits-demo">Design demo B · “Haath se haath” · not the live app</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
