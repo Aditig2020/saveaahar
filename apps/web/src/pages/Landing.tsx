@@ -15,6 +15,8 @@ import { useQuery } from "../hooks/useQuery";
 import { translate, useI18n, type MessageKey } from "../i18n";
 import { formatNumber, formatTime } from "../i18n/format";
 import { roleHome } from "../navigation";
+// Home-only styles travel with the home chunk, so other routes don't load them.
+import "../styles/landing.css";
 
 function Arrow() {
   return (

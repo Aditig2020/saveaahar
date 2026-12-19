@@ -37,8 +37,14 @@ export default defineConfig({
           // Offline app shell: every navigation falls back to index.html, API and uploads always go to the network.
           navigateFallback: "/index.html",
           navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
-          globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+          // Fonts are cached as pages use them rather than all up front (13 faces, most pages need 3 or 4).
+          globPatterns: ["**/*.{js,css,html,svg,png}"],
           runtimeCaching: [
+            {
+              urlPattern: ({ url }) => url.pathname.startsWith("/assets/") && url.pathname.endsWith(".woff2"),
+              handler: "CacheFirst",
+              options: { cacheName: "saveaahar-fonts", expiration: { maxEntries: 20, maxAgeSeconds: 365 * 24 * 3600 } },
+            },
             {
               urlPattern: ({ url }) => url.pathname.startsWith("/uploads/"),
               handler: "StaleWhileRevalidate",
