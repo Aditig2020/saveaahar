@@ -1245,52 +1245,6 @@
     box-shadow: 0 0 0 12px color-mix(in srgb, var(--leaf) 0%, transparent);
   }
 }
-.lp-cursor {
-  display: none;
-}
-html.lp-has-cursor .lp-cursor {
-  display: block;
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 60;
-  pointer-events: none;
-}
-html.lp-has-cursor,
-html.lp-has-cursor a,
-html.lp-has-cursor button {
-  cursor: none;
-}
-.lp-cursor-ring {
-  position: absolute;
-  left: -15px;
-  top: -15px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--text) 55%, transparent);
-  transition:
-    transform 0.35s var(--e-out),
-    border-color 0.3s,
-    background-color 0.3s;
-}
-.lp-cursor-ring::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  margin: -2px 0 0 -2px;
-  border-radius: 50%;
-  background: var(--leaf);
-}
-.lp-cursor.is-hot .lp-cursor-ring {
-  transform: scale(1.7);
-  border-color: var(--leaf);
-  background: color-mix(in srgb, var(--leaf) 8%, transparent);
-}
-
 /* ---------- phones ---------- */
 @media (max-width: 759px) {
   .city-veil {

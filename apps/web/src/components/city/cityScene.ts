@@ -453,6 +453,11 @@ export class CityScene {
   private adaptChanges = 0;
   private phone: boolean;
   private disposed = false;
+  // Viewport and label sizes, kept up to date by resize() and a ResizeObserver, so a frame never reads layout.
+  private vw = window.innerWidth;
+  private vh = window.innerHeight;
+  private labelSize = new Map<HTMLElement, { w: number; h: number }>();
+  private labelRO: ResizeObserver | null = null;
 
   private key!: THREE.DirectionalLight;
   private rimLight!: THREE.DirectionalLight;
@@ -495,7 +500,7 @@ export class CityScene {
     this.pal = PALETTES[theme];
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !this.phone, powerPreference: this.phone ? "default" : "high-performance" });
     if (!this.renderer.getContext()) throw new Error("no WebGL context");
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.phone ? 1.25 : 1.6));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.phone ? 1.25 : 1.5));
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -509,7 +514,16 @@ export class CityScene {
     this.build();
     this.applyTheme(theme);
     this.resize();
+    this.watchLabels([labels.story, labels.hover]);
     this.renderer.compile(this.scene, this.camera);
+  }
+
+  private watchLabels(els: HTMLElement[]) {
+    const read = (el: HTMLElement) => this.labelSize.set(el, { w: el.offsetWidth, h: el.offsetHeight });
+    els.forEach(read);
+    if (typeof ResizeObserver !== "function") return;
+    this.labelRO = new ResizeObserver((entries) => entries.forEach((e) => read(e.target as HTMLElement)));
+    els.forEach((el) => this.labelRO!.observe(el));
   }
 
   private build() {
@@ -854,12 +868,14 @@ export class CityScene {
   resize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
+    this.vw = w;
+    this.vh = h;
     const phone = w < 760;
     if (phone !== this.phone) {
       this.phone = phone;
       this.poses = poseSet(phone);
     }
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.25 : 1.6));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.25 : 1.5));
     U.px.value = this.renderer.getPixelRatio();
     this.renderer.setSize(w, h, false);
     this.ctl.dirty = 3;
@@ -944,8 +960,8 @@ export class CityScene {
     this.dust.material.uniforms.uVel!.value = this.smVel;
 
     const camera = this.camera;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const w = this.vw;
+    const h = this.vh;
     const az = rig.az + this.px * 0.05 + (reduced ? 0 : Math.sin(time * 0.06) * 0.035);
     const el = clamp(rig.el - this.py * 0.03, 0.12, 1.45);
     this.camTarget.set(rig.tx, rig.ty, rig.tz);
@@ -1050,17 +1066,18 @@ export class CityScene {
       el.classList.remove("is-on");
       return;
     }
-    const w = window.innerWidth;
+    const w = this.vw;
     const x = (v.x * 0.5 + 0.5) * w;
-    const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
-    const lh = el.offsetHeight;
+    const y = (-v.y * 0.5 + 0.5) * this.vh;
+    const size = this.labelSize.get(el) ?? { w: 0, h: 0 };
+    const lh = size.h;
     // Phones: a label only shows inside a map window, never over copy.
     if (this.ctl.phone && !this.ctl.holes.some(([a, b]) => y - lh - 14 > a && y < b)) {
       el.classList.remove("is-on");
       return;
     }
-    const lx = clamp(x - 14, 8, w - el.offsetWidth - 8);
-    el.style.setProperty("--tick", `${clamp(x - lx, 6, el.offsetWidth - 6).toFixed(1)}px`);
+    const lx = clamp(x - 14, 8, w - size.w - 8);
+    el.style.setProperty("--tick", `${clamp(x - lx, 6, size.w - 6).toFixed(1)}px`);
     el.style.transform = `translate3d(${lx.toFixed(1)}px, ${(y - lh - 14).toFixed(1)}px, 0)`;
     el.classList.add("is-on");
   }
@@ -1076,16 +1093,18 @@ export class CityScene {
     this.adaptN = 0;
     const pr = this.renderer.getPixelRatio();
     const floor = this.phone ? 0.9 : 1;
-    if (avg > 0.045 && pr > floor) {
+    // Above ~22 ms a frame (under ~45 fps), drop a step of resolution.
+    if (avg > 0.022 && pr > floor) {
       this.renderer.setPixelRatio(Math.max(floor, pr - 0.3));
       U.px.value = this.renderer.getPixelRatio();
-      this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+      this.renderer.setSize(this.vw, this.vh, false);
       this.adaptChanges++;
     }
   }
 
   dispose() {
     this.disposed = true;
+    this.labelRO?.disconnect();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.geometry) m.geometry.dispose();

@@ -6,6 +6,7 @@ import { LiveCity, type PinLabel } from "../components/city/LiveCity";
 import { CountUp } from "../components/CountUp";
 import { NearPanel } from "../components/landing/NearPanel";
 import { useLandingMotion } from "../components/landing/useLandingMotion";
+import { useSmoothScroll } from "../components/landing/useSmoothScroll";
 import { Words } from "../components/landing/Words";
 import { useAuth } from "../hooks/useAuth";
 import { useNow } from "../hooks/useNow";
@@ -106,6 +107,7 @@ export function Landing() {
   const veilRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<0 | 1 | 2>(0);
   const now = useNow(15_000);
+  useSmoothScroll();
   useLandingMotion(rootRef, ctl, veilRef, setStage);
 
   // The map is an illustration: its followed donation is labelled with the step only, never with made-up food or times.
@@ -116,9 +118,6 @@ export function Landing() {
   return (
     <div className="landing" ref={rootRef}>
       <LiveCity ctl={ctl} veilRef={veilRef} storyLabel={storyLabel} />
-      <div className="lp-cursor" aria-hidden="true">
-        <span className="lp-cursor-ring" />
-      </div>
 
       {/* ---------------- hero ---------------- */}
       <section className="lp-hero" aria-labelledby="hero-title">
