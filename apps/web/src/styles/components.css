@@ -712,7 +712,7 @@
   text-transform: none;
   color: var(--text);
   background: var(--raised);
-  border: 1px solid var(--hair-2);
+  border: 1px solid var(--field-line);
   border-radius: var(--r-m);
   transition:
     background-color var(--dur) var(--ease),
@@ -725,7 +725,7 @@
 }
 .chip-pick:hover,
 .chip-button:hover {
-  border-color: var(--text-muted);
+  border-color: var(--text-2);
 }
 .chip-pick.is-on {
   background: var(--leaf-tint);
@@ -812,7 +812,7 @@ textarea {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
-  border: 1px solid var(--hair-2);
+  border: 1px solid var(--field-line);
   border-radius: var(--r-m);
   background: var(--raised);
   color: var(--text);
@@ -853,7 +853,7 @@ select {
 input:hover:not(:disabled),
 select:hover:not(:disabled),
 textarea:hover:not(:disabled) {
-  border-color: var(--text-muted);
+  border-color: var(--text-2);
 }
 input:focus-visible,
 select:focus-visible,

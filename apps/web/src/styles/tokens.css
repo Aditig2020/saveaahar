@@ -32,6 +32,8 @@
   --solid-fg: #f6f5f1;
   --solid-bg-hover: #2a312d;
   --veil: 241, 239, 233;
+  /* Edges of fields and choices you tap: at least 3:1 against the card, in both themes. */
+  --field-line: color-mix(in srgb, var(--text-muted) 72%, var(--raised));
 
   /* ---- type ---- */
   --f-display: "Space Grotesk", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
