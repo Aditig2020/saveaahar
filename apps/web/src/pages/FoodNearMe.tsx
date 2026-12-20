@@ -72,7 +72,7 @@ export default function FoodNearMe() {
         <ErrorState error={error} onRetry={() => reload()} />
       ) : (
         <>
-          <p className="small muted" aria-live="polite">
+          <p className="result-count" aria-live="polite">
             {t("near.count", { n: listings.length })}
           </p>
           {view === "map" && (

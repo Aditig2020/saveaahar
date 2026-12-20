@@ -2,6 +2,7 @@ import type { CenterSource } from "../hooks/useSearchCenter";
 import { useI18n } from "../i18n";
 import { DEFAULT_CITY } from "../lib/geo";
 import { Icon } from "./Icon";
+import "../styles/screens/search.css";
 
 
 export function CenterLine({ source, geoStatus, onLocate }: { source: CenterSource; geoStatus: string; onLocate: () => void }) {
