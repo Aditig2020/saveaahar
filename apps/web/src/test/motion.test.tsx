@@ -1,14 +1,15 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CountUp } from "../components/CountUp";
-import { HeroArt } from "../components/hero/HeroArt";
+import { createControl } from "../components/city/control";
+import { LiveCity } from "../components/city/LiveCity";
 import { useAutoReveal } from "../hooks/useReveal";
 import { I18nProvider } from "../i18n";
 import { chooseHeroMode, motionAllowed } from "../lib/motion";
 
 // The 3D scene must never run in jsdom; if anything tries, this throws and the fallback must take over.
-vi.mock("../components/hero/HeroScene", () => ({
-  default: () => {
+vi.mock("../components/city/cityScene", () => ({
+  createCityScene: () => {
     throw new Error("no WebGL in tests");
   },
 }));
@@ -63,30 +64,31 @@ describe("hero mode", () => {
     expect(motionAllowed()).toBe(false);
   });
 
-  it("renders the static drawing and readable stage labels in tests", () => {
+  it("renders the still drawing and a readable description in tests", () => {
     const { container } = render(
       <I18nProvider>
-        <HeroArt />
+        <LiveCity ctl={createControl()} />
       </I18nProvider>,
     );
-    const fig = container.querySelector("figure.hero-art");
+    const fig = container.querySelector("figure.city");
     expect(fig).toHaveAttribute("data-mode", "static");
     expect(container.querySelector("canvas")).toBeNull();
-    expect(container.querySelector("svg.hero-static")).not.toBeNull();
-    for (const label of ["Posted", "Picked up", "Delivered"]) expect(screen.getByText(label)).toBeInTheDocument();
-    expect(screen.getByText(/restaurant posts extra food/i)).toBeInTheDocument();
+    expect(container.querySelector("svg.city-still")).not.toBeNull();
+    // The drawing shows sample pickups (saffron), shelters (blue) and the followed donation.
+    expect(container.querySelectorAll("svg.city-still .cs-wait")).toHaveLength(4);
+    expect(container.querySelectorAll("svg.city-still .cs-shelter")).toHaveLength(6);
+    expect(screen.getByText(/illustrated neighbourhood/i)).toBeInTheDocument();
   });
 
   it("falls back to the drawing when the 3D chunk fails", async () => {
-    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { container } = render(
       <I18nProvider>
-        <HeroArt initialMode="3d" />
+        <LiveCity ctl={createControl()} initialMode="3d" />
       </I18nProvider>,
     );
-    await vi.waitFor(() => expect(container.querySelector("figure.hero-art")).toHaveAttribute("data-mode", "static"));
-    expect(container.querySelector("svg.hero-static")).not.toBeNull();
-    err.mockRestore();
+    await vi.waitFor(() => expect(container.querySelector("figure.city")).toHaveAttribute("data-mode", "static"));
+    expect(container.querySelector("canvas")).toBeNull();
+    expect(container.querySelector("svg.city-still")).not.toBeNull();
   });
 });
 

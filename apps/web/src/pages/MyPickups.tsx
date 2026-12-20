@@ -4,6 +4,7 @@ import { EmptyState, ErrorState, SkeletonList } from "../components/Feedback";
 import { ListingCard } from "../components/ListingCard";
 import { useQuery } from "../hooks/useQuery";
 import { useI18n } from "../i18n";
+import "../styles/screens/pickups.css";
 
 export default function MyPickups() {
   const api = useApi();

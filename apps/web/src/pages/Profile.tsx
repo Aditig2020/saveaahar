@@ -13,6 +13,7 @@ import { useI18n, type Lang } from "../i18n";
 import { errorMessage, isApiError } from "../lib/errors";
 import { DEFAULT_CENTER, type LatLng } from "../lib/geo";
 import { apiFieldErrors, fieldErrors } from "../lib/validation";
+import "../styles/screens/profile.css";
 
 function VerificationForm({ user }: { user: User }) {
   const api = useApi();

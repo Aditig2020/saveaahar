@@ -58,7 +58,7 @@ export function SignIn() {
   }
 
   return (
-    <div className="page page-narrow">
+    <div className="page page-narrow auth">
       <h1>{t("auth.signInTitle")}</h1>
       <p className="muted">{t("auth.signInLead")}</p>
       <form className="card form" onSubmit={onSubmit} noValidate>
@@ -156,7 +156,7 @@ export function SignUp() {
   }
 
   return (
-    <div className="page page-narrow">
+    <div className="page page-narrow auth">
       <h1>{t("signup.title")}</h1>
       <p className="muted">{t("signup.lead")}</p>
       <form className="form" onSubmit={onSubmit} noValidate>

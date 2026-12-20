@@ -1,0 +1,142 @@
+/* Status chips, the veg / non-veg mark and the verified badge (components/ListingBits.tsx, and the admin chips). */
+/* Status: saffron is food waiting for pickup, leaf is on its way or done, steel is a shelter or NGO's request. */
+.chip-status::before,
+.chip[class*="chip-req-"]::before,
+.chip[class*="chip-v-"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.chip-status,
+.chip[class*="chip-req-"],
+.chip[class*="chip-v-"] {
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition: background-color var(--dur-slow) var(--ease);
+}
+.chip-available,
+.chip-v-pending {
+  color: var(--status-wait-ink);
+  background: var(--status-wait-tint);
+}
+.chip-claimed,
+.chip-picked_up {
+  color: var(--leaf-ink);
+  background: var(--leaf-tint);
+}
+.chip-req-open {
+  color: var(--steel-ink);
+  background: var(--steel-tint);
+}
+.chip-v-rejected {
+  color: var(--danger);
+  background: var(--danger-tint);
+}
+/* Done: the one solid leaf chip. */
+.chip-delivered,
+.chip-req-fulfilled,
+.chip-v-approved {
+  color: var(--solid-fg);
+  background: var(--leaf-ink);
+}
+.chip-expired,
+.chip-cancelled,
+.chip-req-closed {
+  color: var(--text-muted);
+}
+/* Still moving (picked up) or stopped: a ring rather than a dot. */
+.chip-picked_up,
+.chip-expired,
+.chip-cancelled,
+.chip-req-closed {
+  background: transparent;
+}
+.chip-picked_up::before,
+.chip-expired::before,
+.chip-cancelled::before,
+.chip-req-closed::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.badge-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--leaf-ink);
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: var(--r-s);
+  padding: 2px 6px 2px 4px;
+  font: 500 10.5px/1.3 var(--f-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.badge-verified .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* The Indian veg / non-veg mark: a square with a dot (veg) or a triangle (non-veg), drawn as in the demo. */
+.foodmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.foodmark-box {
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--leaf-ink);
+  border-radius: 2px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.foodmark-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--leaf-ink);
+}
+.foodmark-nonveg .foodmark-box {
+  border-color: var(--nonveg-ink);
+}
+.foodmark-nonveg .foodmark-dot {
+  width: 0;
+  height: 0;
+  border-radius: 0;
+  background: transparent;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  border-bottom: 6px solid var(--nonveg-ink);
+}
+.foodmark-mixed .foodmark-box {
+  border-right-color: var(--nonveg-ink);
+  border-bottom-color: var(--nonveg-ink);
+}
+.foodmark-mixed .foodmark-dot {
+  background: linear-gradient(135deg, var(--leaf-ink) 50%, var(--nonveg-ink) 50%);
+}
+.foodmark-vegan .foodmark-dot {
+  width: 4px;
+  height: 4px;
+  box-shadow: 0 0 0 1.5px var(--raised), 0 0 0 2.5px var(--leaf-ink);
+}
+/* As a tag on cards and the detail page: mono capitals in the mark's own colour. */
+:is(.listing-meta, .listing-top, .request-card) .foodmark {
+  font: 500 11px/1.3 var(--f-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--leaf-ink);
+}
+:is(.listing-meta, .listing-top, .request-card) :is(.foodmark-nonveg, .foodmark-mixed) {
+  color: var(--nonveg-ink);
+}
+:lang(hi) :is(.listing-meta, .listing-top, .request-card) .foodmark,
+:lang(hi) .badge-verified {
+  font: 500 12.5px/1.4 var(--f-body);
+  text-transform: none;
+  letter-spacing: 0;
+}

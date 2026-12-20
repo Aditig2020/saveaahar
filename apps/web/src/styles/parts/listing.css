@@ -1,0 +1,191 @@
+/*
+ * Listing cards, built like the home page's "Food near me" rows: the dish, who and how much, then a mono line with
+ * the pickup time and distance, and a thin bar for the time left.
+ */
+.listing-card {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 18px 18px 18px 20px;
+}
+/* No photo: the card reads as a row, like the home page list. */
+.listing-card:has(> .food-photo-empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.listing-card > .food-photo-empty {
+  display: none;
+}
+.food-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--r-m);
+  background: var(--raised-2);
+}
+.food-photo-large {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-l);
+  max-height: 360px;
+}
+/* No photo on the detail page: a tile of the map, with the pickup glowing in the middle. */
+.food-photo-empty {
+  display: grid;
+  place-items: center;
+  color: var(--status-wait-ink);
+  border: 1px solid var(--hair);
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--status-wait) 16%, transparent) 0 9%, transparent 26%),
+    repeating-linear-gradient(0deg, transparent 0 39px, var(--hair) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, var(--hair) 39px 40px),
+    var(--raised);
+}
+.food-photo-empty.food-photo-large {
+  aspect-ratio: 16 / 7;
+}
+.food-photo-empty .icon {
+  padding: 14px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: var(--raised);
+  border: 1px solid color-mix(in srgb, var(--status-wait) 50%, transparent);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--status-wait) 8%, transparent);
+}
+.listing-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.listing-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.listing-top > .listing-title {
+  flex: 1 1 15ch;
+}
+.listing-top > .foodmark,
+.listing-top > .chip {
+  margin-top: 3px;
+}
+.listing-title {
+  font: 500 17px/1.35 var(--f-body);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.listing-title a {
+  color: var(--text);
+  text-decoration: none;
+  background: linear-gradient(var(--leaf), var(--leaf)) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.45s var(--e-out);
+}
+.listing-title a:hover,
+.listing-title a:focus-visible {
+  background-size: 100% 1px;
+}
+.listing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.listing-meta .dot {
+  color: var(--text-muted);
+}
+/* The mono foot: pickup time on the left, distance on the right. */
+.listing-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 4px 0 0;
+  font: 400 11px/1.5 var(--f-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.distance {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.listing-card:hover .distance {
+  color: var(--leaf-ink);
+}
+.listing-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.listing-actions > p {
+  margin: 0;
+}
+
+/* Pickup countdown: a mono line; on cards part of the mono foot. */
+.countdown {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  font: 500 11.5px/1.5 var(--f-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.countdown .icon {
+  width: 14px;
+  height: 14px;
+}
+.listing-foot .countdown {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.countdown-soon,
+.countdown-over,
+.countdown-window {
+  color: var(--text-muted);
+}
+.countdown-urgent {
+  color: var(--danger);
+}
+:lang(hi) :is(.listing-foot, .countdown) {
+  font: 500 12.5px/1.5 var(--f-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+:lang(hi) .listing-title {
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Time left in the pickup window: saffron while the food waits, red in the last half hour. */
+.pickup-bar {
+  display: block;
+  height: 2px;
+  background: var(--hair);
+  overflow: hidden;
+}
+.pickup-bar > span {
+  display: block;
+  height: 100%;
+  width: calc(var(--left) * 100%);
+  background: var(--status-wait);
+  transition: width var(--dur-slow) var(--ease);
+}
+.pickup-bar-urgent > span {
+  background: var(--danger);
+}
+.pickup-bar-soon > span {
+  background: var(--hair-2);
+}

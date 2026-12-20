@@ -28,6 +28,7 @@ export function InlineConfirm({
     <div
       ref={ref}
       className="confirm"
+      data-tone={tone}
       role="group"
       aria-label={title}
       tabIndex={-1}

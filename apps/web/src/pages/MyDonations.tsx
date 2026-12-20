@@ -9,6 +9,7 @@ import { ListingCard } from "../components/ListingCard";
 import { useQuery } from "../hooks/useQuery";
 import { useI18n } from "../i18n";
 import { errorMessage } from "../lib/errors";
+import "../styles/screens/donations.css";
 
 const ACTIVE = new Set(["available", "claimed", "picked_up"]);
 

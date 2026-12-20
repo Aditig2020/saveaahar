@@ -1,0 +1,76 @@
+/* One stylesheet per screen, so each screen loads a single small file (better compressed than many). */
+@import "../parts/bits.css";
+@import "../parts/confirm.css";
+
+/* Admin: verification requests as ruled records. Waiting requests carry the saffron rule. */
+.verify-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.verify-card > p {
+  margin: 0;
+}
+.verify-card .listing-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.verify-card .listing-title {
+  flex: 1 1 15ch;
+  font: 500 19px/1.3 var(--f-display);
+  letter-spacing: -0.01em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+:lang(hi) .verify-card .listing-title {
+  font-weight: 600;
+  line-height: 1.45;
+}
+.verify-card .listing-top > .chip {
+  margin-top: 3px;
+}
+.verify-card:has(.chip-v-pending) {
+  box-shadow: inset 3px 0 0 var(--status-wait);
+}
+.verify-card .small.muted {
+  color: var(--text-2);
+  font-size: 14px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0;
+  border-top: 1px solid var(--hair);
+}
+.facts dt,
+.facts dd {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.facts dt {
+  font: 500 11px/1.6 var(--f-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-right: 18px;
+  padding-top: 11px;
+}
+:lang(hi) .facts dt {
+  font: 500 13px/1.6 var(--f-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.facts dd {
+  margin: 0;
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+/* Registration and FSSAI numbers are figures. */
+.facts dd:nth-of-type(-n + 2) {
+  font-family: var(--f-mono);
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+}

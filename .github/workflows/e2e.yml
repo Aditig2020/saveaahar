@@ -78,7 +78,13 @@ jobs:
         run: |
           helm upgrade saveaahar deploy/helm/saveaahar -n $NS -f deploy/helm/saveaahar/ci/e2e-values.yaml --set image.tag=v2
           kubectl argo rollouts -n $NS status saveaahar-api --timeout 10m
-          kubectl -n $NS exec deploy/saveaahar-web -- wget -qO- http://saveaahar-api:8080/version | jq -e '.version == "v2"'
+          # The rollout reports Healthy while the old v1 pods are still terminating, and for a few
+          # seconds the Service can still send a call to one of them. Give them time to leave, then
+          # check that every live API pod answers v2, the same way step 3 checks its rollback.
+          sleep 20
+          for i in 1 2 3 4 5 6; do
+            kubectl -n $NS exec deploy/saveaahar-web -- wget -qO- http://saveaahar-api:8080/version | jq -e '.version == "v2"'
+          done
 
       - name: 3. Faulty canary v3 is rolled back automatically
         run: |

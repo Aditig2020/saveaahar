@@ -1,0 +1,88 @@
+/* Notifications: one list of rows on hairlines, like "Food near me" on the home page. Unread rows carry the leaf rule. */
+.notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--raised);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-l);
+  overflow: hidden;
+}
+.notif + .notif {
+  border-top: 1px solid var(--hair);
+}
+.notif-link {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px 16px 22px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--dur) var(--ease);
+}
+.notif-link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--leaf);
+  transform: scaleY(0);
+  transition: transform 0.4s var(--e-out);
+}
+a.notif-link:hover,
+a.notif-link:focus-visible {
+  background: var(--raised-2);
+  color: var(--text);
+}
+a.notif-link:hover::before,
+a.notif-link:focus-visible::before,
+.notif.is-unread .notif-link::before {
+  transform: scaleY(1);
+}
+a.notif-link:focus-visible {
+  outline-offset: -3px;
+  border-radius: 0;
+}
+.notif.is-unread .notif-link {
+  background: color-mix(in srgb, var(--leaf-tint) 45%, var(--raised));
+}
+.notif-title {
+  font-weight: 500;
+  font-size: 15.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.notif.is-unread .notif-title {
+  font-weight: 600;
+}
+.unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--leaf);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--leaf) 70%, transparent);
+  flex-shrink: 0;
+}
+.notif-body {
+  color: var(--text-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.notif-time {
+  font: 400 11px/1.5 var(--f-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+:lang(hi) .notif-time {
+  font: 400 12.5px/1.5 var(--f-body);
+  text-transform: none;
+  letter-spacing: 0;
+}

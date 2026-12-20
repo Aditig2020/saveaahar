@@ -24,8 +24,8 @@ export default defineConfig({
           scope: "/",
           display: "standalone",
           orientation: "portrait",
-          background_color: "#FFF9F0",
-          theme_color: "#2F6B3A",
+          background_color: "#F1EFE9",
+          theme_color: "#0F1311",
           categories: ["food", "social", "lifestyle"],
           icons: [
             { src: "/pwa-192.png", sizes: "192x192", type: "image/png" },
@@ -37,8 +37,14 @@ export default defineConfig({
           // Offline app shell: every navigation falls back to index.html, API and uploads always go to the network.
           navigateFallback: "/index.html",
           navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
-          globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+          // Fonts are cached as pages use them rather than all up front (13 faces, most pages need 3 or 4).
+          globPatterns: ["**/*.{js,css,html,svg,png}"],
           runtimeCaching: [
+            {
+              urlPattern: ({ url }) => url.pathname.startsWith("/assets/") && url.pathname.endsWith(".woff2"),
+              handler: "CacheFirst",
+              options: { cacheName: "saveaahar-fonts", expiration: { maxEntries: 20, maxAgeSeconds: 365 * 24 * 3600 } },
+            },
             {
               urlPattern: ({ url }) => url.pathname.startsWith("/uploads/"),
               handler: "StaleWhileRevalidate",

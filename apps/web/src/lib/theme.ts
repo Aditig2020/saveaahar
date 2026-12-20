@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 export type Theme = "light" | "dark";
 
 const KEY = "saveaahar.theme";
-const BAR: Record<Theme, string> = { light: "#2F6B3A", dark: "#15110D" };
+const BAR: Record<Theme, string> = { light: "#F1EFE9", dark: "#0F1311" };
 const listeners = new Set<() => void>();
 
 function stored(): Theme | null {

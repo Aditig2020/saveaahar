@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>SaveAahar · Tiffin trail · design demo A</title>
+  <meta name="claude:search" content="A design demo for SaveAahar&#39;s home page: a night-to-dawn scroll story where a 3D steel tiffin carries a meal from a kitchen to a shelter. Dark navy with a saffron accent, serif headlines and a pinned route map. Interactive 3D landing page, scrollytelling website mock-up.">
+<meta name="description" content="SaveAahar helps extra cooked food reach people nearby: donors post it, volunteers and NGOs pick it up and deliver it.">
+<script src="./boot.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans:wght@400;500;600&family=Noto+Serif+Devanagari:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="../vendor/lenis.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318233A'/%3E%3Cg transform='translate(6.4 7) scale(0.8)' fill='none' stroke='%23F5EFE6' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 25 C24.8 20.6 23.4 14.8 27.2 13.2 C29.7 12.2 31.4 13.8 32 15.4 C32.6 13.8 34.3 12.2 36.8 13.2 C40.6 14.8 39.2 20.6 32 25 Z' fill='%23F28C28' stroke='%23F28C28' stroke-width='1.6'/%3E%3Cpath d='M18 30.5 H46'/%3E%3Cpath d='M20 30.5 C21.6 36.2 26 38.6 32 38.6 C38 38.6 42.4 36.2 44 30.5'/%3E%3Cpath d='M29.6 57 C21 55 11.5 48 7.2 35.5 C6.4 32.6 10 31.2 11.6 33.8 C15.5 40.5 21.5 43.6 29.6 44.2'/%3E%3Cpath d='M34.4 57 C43 55 52.5 48 56.8 35.5 C57.6 32.6 54 31.2 52.4 33.8 C48.5 40.5 42.5 43.6 34.4 44.2'/%3E%3C/g%3E%3C/svg%3E">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Night sky behind everything: its colour grades toward dawn with scroll -->
+<div class="sky" aria-hidden="true"><div class="stars" data-depth="0.04"></div><div class="dawn"></div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader-panel">
+    <div class="loader-in">
+      <svg class="mark" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><use href="#mark"/></svg>
+      <p class="loader-word">SaveAahar</p>
+      <p class="loader-line mono"><span>Warming the tiffin</span><span class="loader-pct" id="loaderPct">0%</span></p>
+      <span class="loader-bar"><span id="loaderBar"></span></span>
+    </div>
+    <svg class="loader-edge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path id="loaderEdge" d="M0,0 H1440 V0 Q720,0 0,0 Z"/></svg>
+  </div>
+</div>
+
+<header class="bar" id="bar">
+  <a class="brand" href="#top" aria-label="SaveAahar, back to top">
+    <svg class="mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><use href="#mark"/></svg>
+    <span class="brand-word">Save<span>Aahar</span></span>
+  </a>
+  <nav class="rail" aria-label="Food's journey">
+    <a href="#ch1" data-rail="ch1"><span class="mono">I</span> <span data-i18n="timeline.available">Posted</span></a>
+    <a href="#ch2" data-rail="ch2"><span class="mono">II</span> <span data-i18n="timeline.claimed">Claimed</span></a>
+    <a href="#ch3" data-rail="ch3"><span class="mono">III</span> <span data-i18n="timeline.delivered">Delivered</span></a>
+    <span class="rail-line" aria-hidden="true"><span id="railFill"></span></span>
+  </nav>
+  <div class="bar-end">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+      <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिं</button>
+    </div>
+    <a class="signin" href="https://saveaahar.duckdns.org/signin" data-i18n="auth.signIn">Sign in</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" id="top" data-pose="hero" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true">
+      <svg class="skyline" data-depth="0.22" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice">
+        <path d="M0,260 V170 H60 V120 H110 V150 H150 V90 H230 V140 H270 V110 H330 V160 H380 V70 H430 V130 H500 V150 H560 V100 H640 V140 H700 V60 H760 V120 H820 V150 H870 V105 H950 V135 H1000 V80 H1080 V140 H1130 V115 H1200 V150 H1260 V95 H1330 V130 H1390 V110 H1440 V260 Z"/>
+        <g class="lit"><rect x="398" y="92" width="6" height="6"/><rect x="412" y="108" width="6" height="6"/><rect x="718" y="80" width="6" height="6"/><rect x="734" y="96" width="6" height="6"/><rect x="190" y="104" width="6" height="6"/><rect x="1020" y="98" width="6" height="6"/><rect x="1290" y="112" width="6" height="6"/><rect x="590" y="118" width="6" height="6"/><rect x="900" y="120" width="6" height="6"/></g>
+      </svg>
+    </div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow mono"><span class="dot" aria-hidden="true"></span><span data-i18n="landing.eyebrow">Food rescue for your neighbourhood</span></p>
+        <h1 class="hero-title" id="hero-title" data-i18n-title="landing.title">Extra food? <em>Let it reach someone hungry.</em></h1>
+        <p class="lead" data-i18n="landing.lead" data-split="lines">Restaurants, weddings, hostels and homes post food they can't use. Volunteers and NGOs nearby pick it up and deliver it to people who need it.</p>
+        <div class="cta-row">
+          <a class="btn btn-solid" data-magnetic href="https://saveaahar.duckdns.org/donate/new"><span data-i18n="landing.ctaDonate">I have extra food</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
+          <a class="btn btn-line" data-magnetic href="https://saveaahar.duckdns.org/near"><span data-i18n="landing.ctaHelp">I want to help deliver</span></a>
+        </div>
+        <p class="ngo-line"><span data-i18n="landing.ngoLine">Run an NGO or shelter?</span> <a class="ulink" href="https://saveaahar.duckdns.org/signup" data-i18n="landing.ngoLink">Ask for food here</a></p>
+      </div>
+      <div class="slot slot-hero" data-slot="hero">
+        <svg class="still" viewBox="0 0 200 300" aria-hidden="true"><use href="#still"/></svg>
+      </div>
+    </div>
+    <div class="wrap hero-hud" aria-hidden="true">
+      <p class="mono hud-l"><span class="saf">I</span> 21:40 · <span data-i18n="timeline.available">Posted</span></p>
+      <p class="mono hud-r"><span class="hud-drag">Drag the tiffin · click to peek</span><span class="cue"><span></span></span></p>
+    </div>
+  </section>
+
+  <!-- WHY IT MATTERS -->
+  <section class="why" id="why" data-pose="why" aria-labelledby="why-title">
+    <span class="why-frac" data-depth="-0.35" aria-hidden="true">⅓</span>
+    <div class="wrap why-grid">
+      <div class="why-head">
+        <p class="label mono"><span class="saf">00</span> <span>Before the journey</span></p>
+        <h2 class="h2" id="why-title" data-i18n="landing.problemTitle" data-split="lines">Why it matters</h2>
+      </div>
+      <div class="slot slot-why" data-slot="why"></div>
+      <figure class="fao">
+        <blockquote><p class="statement" data-i18n="landing.fao" data-fill>The FAO estimates that 1.3 billion tonnes of food, about one-third of all food produced for people, is lost or wasted every year.</p></blockquote>
+        <figcaption class="mono cite"><span class="cite-rule" aria-hidden="true"></span><span data-i18n="landing.faoSource">Food and Agriculture Organization of the United Nations (FAO)</span></figcaption>
+      </figure>
+      <p class="why-body" data-i18n="landing.problemBody" data-split="lines">A lot of that is good, cooked food thrown away after a party or a busy day. SaveAahar helps it reach people nearby while it is still fresh.</p>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS: three chapters -->
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="wrap how-grid">
+      <p class="label mono"><span class="saf">I–III</span> <span data-i18n="timeline.title">Food's journey</span></p>
+      <h2 class="h2" id="how-title" data-i18n="landing.howTitle" data-split="lines">How it works</h2>
+      <ul class="legend" aria-label="Two paths">
+        <li><span class="key key-d" aria-hidden="true"></span><span data-i18n="landing.forDonors">If you have extra food</span></li>
+        <li><span class="key key-v" aria-hidden="true"></span><span data-i18n="landing.forVolunteers">If you want to help</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter ch1" id="ch1" data-pose="posted" aria-labelledby="ch1-title">
+    <span class="numeral" data-depth="-0.25" aria-hidden="true">I</span>
+    <div class="kitchen" aria-hidden="true">
+      <span class="lamp"><span class="cord"></span><span class="shade"></span><span class="cone"></span></span>
+      <span class="window" data-depth="0.12"><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i></span>
+      <span class="counter"></span>
+    </div>
+    <div class="wrap ch-grid ch-grid-r">
+      <div class="ch-copy">
+        <div class="ch-head">
+          <p class="label mono"><span class="saf">I</span> <span class="t">21:40</span> <span aria-hidden="true">·</span> <span>Kitchen, at night</span></p>
+          <h3 class="ch-title" id="ch1-title" data-i18n="timeline.available">Posted</h3>
+        </div>
+        <ol class="steps">
+          <li class="step step-d">
+            <p class="role mono"><span class="key key-d" aria-hidden="true"></span><span data-i18n="landing.forDonors">If you have extra food</span></p>
+            <h4 data-i18n="landing.donor1">Post it in a minute</h4>
+            <p data-i18n="landing.donor1b">Say what it is, how many people it can feed, and when it can be picked up.</p>
+          </li>
+          <li class="step step-v">
+            <p class="role mono"><span class="key key-v" aria-hidden="true"></span><span data-i18n="landing.forVolunteers">If you want to help</span></p>
+            <h4 data-i18n="landing.vol1">See food near you</h4>
+            <p data-i18n="landing.vol1b">A list and a map of food waiting for pickup, closest first.</p>
+          </li>
+        </ol>
+        <aside class="ticket" aria-label="Example post">
+          <p class="ticket-k mono">Example post</p>
+          <p class="ticket-t">Dal, rice and rotis</p>
+          <dl>
+            <div><dt class="mono">Pickup</dt><dd class="mono">21:40 – 22:30</dd></div>
+            <div><dt class="mono">Feeds</dt><dd class="mono">40</dd></div>
+            <div><dt class="mono">Safety</dt><dd class="mono"><span class="saf">●</span> 4 / 4 checks</dd></div>
+          </dl>
+        </aside>
+      </div>
+      <div class="slot slot-posted" data-slot="posted"></div>
+    </div>
+  </section>
+
+  <section class="chapter ch2" id="ch2" data-pose="map" aria-labelledby="ch2-title">
+    <div class="wrap map-grid">
+      <div class="map-copy">
+        <div class="ch-head">
+          <p class="label mono"><span class="saf">II</span> <span class="t" id="mapClock">21:46</span> <span aria-hidden="true">·</span> <span id="mapKm">0.0 km</span></p>
+          <h3 class="ch-title" id="ch2-title" data-i18n="timeline.claimed">Claimed</h3>
+        </div>
+        <ol class="phases">
+          <li class="phase is-on" data-phase="0">
+            <p class="role mono"><span class="key key-d" aria-hidden="true"></span><span data-i18n="landing.forDonors">If you have extra food</span></p>
+            <h4 data-i18n="landing.donor2">A volunteer claims it</h4>
+            <p data-i18n="landing.donor2b">Someone nearby says “I'll pick it up”. You see who is coming.</p>
+          </li>
+          <li class="phase" data-phase="1">
+            <p class="role mono"><span class="key key-v" aria-hidden="true"></span><span data-i18n="landing.forVolunteers">If you want to help</span></p>
+            <h4 data-i18n="landing.vol2">Claim and pick up</h4>
+            <p data-i18n="landing.vol2b">Tap to claim, get directions, and collect it before the time runs out.</p>
+          </li>
+        </ol>
+        <ol class="progress-steps mono" aria-hidden="true">
+          <li data-pstep="0"><span data-i18n="timeline.claimed">Claimed</span></li>
+          <li data-pstep="1"><span data-i18n="timeline.picked_up">Picked up</span></li>
+          <li data-pstep="2"><span data-i18n="timeline.delivered">Delivered</span></li>
+        </ol>
+      </div>
+      <figure class="map" aria-label="Illustrative map: a volunteer walks to the kitchen, then carries the tiffin to a shelter.">
+        <svg id="mapSvg" viewBox="0 0 1000 720" role="img" aria-labelledby="mapDesc">
+          <desc id="mapDesc">An illustrative neighbourhood map. A volunteer walks to the kitchen to pick up the food, then carries it along the streets to a shelter.</desc>
+          <defs>
+            <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1.4"/></pattern>
+            <mask id="walkMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="720"><path id="walkMaskPath" d="M760,600 H320 Q300,600 300,580 V520" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/></mask>
+          </defs>
+          <rect class="ground" width="1000" height="720"/>
+          <g class="roads">
+            <path d="M90,0V720M300,0V720M480,0V720M650,0V720M850,0V720M0,120H1000M0,270H1000M0,440H1000M0,600H1000"/>
+          </g>
+          <g class="blocks">
+<rect class="blk" x="0" y="0" width="77" height="107" rx="9"/>
+<rect class="win" x="58" y="41" width="5" height="5"/>
+<rect class="win" x="11" y="76" width="5" height="5"/>
+<rect class="blk" x="0" y="133" width="77" height="58" rx="9"/>
+<rect class="win" x="19" y="144" width="5" height="5"/>
+<rect class="win" x="30" y="149" width="5" height="5"/>
+<rect class="win" x="37" y="143" width="5" height="5"/>
+<rect class="win" x="38" y="173" width="5" height="5"/>
+<rect class="blk" x="0" y="203" width="77" height="54" rx="9"/>
+<rect class="win" x="58" y="228" width="5" height="5"/>
+<rect class="win" x="29" y="240" width="5" height="5"/>
+<rect class="win" x="10" y="237" width="5" height="5"/>
+<rect class="win" x="23" y="215" width="5" height="5"/>
+<rect class="blk" x="0" y="283" width="77" height="60" rx="9"/>
+<rect class="win" x="13" y="312" width="5" height="5"/>
+<rect class="blk" x="0" y="355" width="77" height="72" rx="9"/>
+<rect class="win" x="28" y="389" width="5" height="5"/>
+<rect class="blk" x="0" y="453" width="77" height="49" rx="9"/>
+<rect class="win" x="34" y="474" width="5" height="5"/>
+<rect class="blk" x="0" y="514" width="77" height="73" rx="9"/>
+<rect class="win" x="33" y="567" width="5" height="5"/>
+<rect class="win" x="27" y="534" width="5" height="5"/>
+<rect class="blk" x="0" y="613" width="77" height="107" rx="9"/>
+<rect class="win" x="45" y="641" width="5" height="5"/>
+<rect class="blk" x="103" y="0" width="184" height="107" rx="9"/>
+<rect class="win" x="190" y="37" width="5" height="5"/>
+<rect class="win" x="183" y="59" width="5" height="5"/>
+<rect class="win" x="123" y="50" width="5" height="5"/>
+<rect class="win" x="137" y="36" width="5" height="5"/>
+<rect class="blk" x="103" y="133" width="184" height="67" rx="9"/>
+<rect class="blk" x="103" y="212" width="184" height="45" rx="9"/>
+<rect class="win" x="203" y="238" width="5" height="5"/>
+<rect class="win" x="161" y="235" width="5" height="5"/>
+<rect class="win" x="206" y="232" width="5" height="5"/>
+<rect class="win" x="184" y="238" width="5" height="5"/>
+<rect class="blk" x="103" y="283" width="184" height="70" rx="9"/>
+<rect class="blk" x="103" y="365" width="184" height="62" rx="9"/>
+<rect class="win" x="215" y="411" width="5" height="5"/>
+<rect class="win" x="243" y="384" width="5" height="5"/>
+<rect class="blk" x="103" y="453" width="92" height="134" rx="9"/>
+<rect class="blk" x="207" y="453" width="80" height="134" rx="9"/>
+<rect class="win" x="235" y="528" width="5" height="5"/>
+<rect class="win" x="243" y="485" width="5" height="5"/>
+<rect class="win" x="231" y="542" width="5" height="5"/>
+<rect class="blk" x="103" y="613" width="101" height="107" rx="9"/>
+<rect class="win" x="117" y="658" width="5" height="5"/>
+<rect class="win" x="153" y="694" width="5" height="5"/>
+<rect class="win" x="174" y="693" width="5" height="5"/>
+<rect class="blk" x="216" y="613" width="71" height="107" rx="9"/>
+<rect class="win" x="257" y="703" width="5" height="5"/>
+<rect class="win" x="256" y="653" width="5" height="5"/>
+<rect class="blk" x="313" y="0" width="58" height="107" rx="9"/>
+<rect class="win" x="329" y="27" width="5" height="5"/>
+<rect class="blk" x="383" y="0" width="84" height="107" rx="9"/>
+<rect class="win" x="441" y="23" width="5" height="5"/>
+<rect class="win" x="408" y="20" width="5" height="5"/>
+<rect class="win" x="423" y="59" width="5" height="5"/>
+<rect class="park" x="313" y="133" width="154" height="124" rx="14"/>
+<rect class="blk" x="313" y="283" width="59" height="144" rx="9"/>
+<rect class="win" x="354" y="370" width="5" height="5"/>
+<rect class="win" x="347" y="346" width="5" height="5"/>
+<rect class="win" x="351" y="405" width="5" height="5"/>
+<rect class="win" x="345" y="358" width="5" height="5"/>
+<rect class="blk" x="384" y="283" width="83" height="144" rx="9"/>
+<rect class="win" x="416" y="303" width="5" height="5"/>
+<rect class="win" x="429" y="298" width="5" height="5"/>
+<rect class="win" x="396" y="316" width="5" height="5"/>
+<rect class="blk" x="313" y="453" width="66" height="134" rx="9"/>
+<rect class="blk" x="391" y="453" width="76" height="134" rx="9"/>
+<rect class="blk" x="313" y="613" width="60" height="107" rx="9"/>
+<rect class="blk" x="385" y="613" width="82" height="107" rx="9"/>
+<rect class="win" x="429" y="627" width="5" height="5"/>
+<rect class="win" x="405" y="652" width="5" height="5"/>
+<rect class="blk" x="493" y="0" width="144" height="107" rx="9"/>
+<rect class="win" x="573" y="47" width="5" height="5"/>
+<rect class="win" x="515" y="49" width="5" height="5"/>
+<rect class="blk" x="493" y="133" width="144" height="51" rx="9"/>
+<rect class="win" x="513" y="150" width="5" height="5"/>
+<rect class="blk" x="493" y="196" width="144" height="61" rx="9"/>
+<rect class="win" x="558" y="230" width="5" height="5"/>
+<rect class="win" x="563" y="212" width="5" height="5"/>
+<rect class="blk" x="493" y="283" width="144" height="71" rx="9"/>
+<rect class="blk" x="493" y="366" width="144" height="61" rx="9"/>
+<rect class="win" x="537" y="398" width="5" height="5"/>
+<rect class="win" x="512" y="405" width="5" height="5"/>
+<rect class="win" x="563" y="408" width="5" height="5"/>
+<rect class="win" x="544" y="382" width="5" height="5"/>
+<rect class="blk" x="493" y="453" width="66" height="134" rx="9"/>
+<rect class="win" x="527" y="548" width="5" height="5"/>
+<rect class="blk" x="571" y="453" width="66" height="134" rx="9"/>
+<rect class="win" x="613" y="551" width="5" height="5"/>
+<rect class="blk" x="493" y="613" width="144" height="107" rx="9"/>
+<rect class="win" x="525" y="662" width="5" height="5"/>
+<rect class="blk" x="663" y="0" width="174" height="107" rx="9"/>
+<rect class="blk" x="663" y="133" width="174" height="48" rx="9"/>
+<rect class="win" x="814" y="152" width="5" height="5"/>
+<rect class="win" x="812" y="165" width="5" height="5"/>
+<rect class="win" x="814" y="150" width="5" height="5"/>
+<rect class="win" x="704" y="146" width="5" height="5"/>
+<rect class="blk" x="663" y="193" width="174" height="64" rx="9"/>
+<rect class="win" x="722" y="220" width="5" height="5"/>
+<rect class="blk" x="663" y="283" width="174" height="144" rx="9"/>
+<rect class="blk" x="663" y="453" width="86" height="134" rx="9"/>
+<rect class="blk" x="761" y="453" width="76" height="134" rx="9"/>
+<rect class="blk" x="663" y="613" width="174" height="107" rx="9"/>
+<rect class="win" x="743" y="636" width="5" height="5"/>
+<rect class="blk" x="863" y="0" width="137" height="107" rx="9"/>
+<rect class="win" x="881" y="87" width="5" height="5"/>
+<rect class="win" x="953" y="46" width="5" height="5"/>
+<rect class="blk" x="863" y="133" width="137" height="47" rx="9"/>
+<rect class="win" x="874" y="155" width="5" height="5"/>
+<rect class="blk" x="863" y="192" width="137" height="65" rx="9"/>
+<rect class="win" x="962" y="206" width="5" height="5"/>
+<rect class="win" x="964" y="240" width="5" height="5"/>
+<rect class="win" x="945" y="214" width="5" height="5"/>
+<rect class="blk" x="863" y="283" width="52" height="144" rx="9"/>
+<rect class="blk" x="927" y="283" width="73" height="144" rx="9"/>
+<rect class="blk" x="863" y="453" width="74" height="134" rx="9"/>
+<rect class="win" x="920" y="482" width="5" height="5"/>
+<rect class="win" x="915" y="464" width="5" height="5"/>
+<rect class="win" x="882" y="516" width="5" height="5"/>
+<rect class="blk" x="949" y="453" width="51" height="134" rx="9"/>
+<rect class="win" x="966" y="521" width="5" height="5"/>
+<rect class="win" x="980" y="468" width="5" height="5"/>
+<rect class="win" x="977" y="560" width="5" height="5"/>
+<rect class="win" x="975" y="551" width="5" height="5"/>
+<rect class="blk" x="863" y="613" width="71" height="107" rx="9"/>
+<rect class="win" x="877" y="634" width="5" height="5"/>
+<rect class="win" x="895" y="693" width="5" height="5"/>
+<rect class="win" x="907" y="672" width="5" height="5"/>
+<rect class="win" x="907" y="633" width="5" height="5"/>
+<rect class="blk" x="946" y="613" width="54" height="107" rx="9"/>
+<rect class="win" x="968" y="681" width="5" height="5"/>
+</g>
+          <circle class="round" cx="480" cy="440" r="22"/>
+          <path class="route-ghost" d="M300,520 V290 Q300,270 320,270 H630 Q650,270 650,250 V140 Q650,120 670,120 H830 Q850,120 850,140 V190"/>
+          <path class="walk" id="routeA" mask="url(#walkMask)" d="M760,600 H320 Q300,600 300,580 V520"/>
+          <path class="route" id="routeB" d="M300,520 V290 Q300,270 320,270 H630 Q650,270 650,250 V140 Q650,120 670,120 H830 Q850,120 850,140 V190"/>
+          <g class="pin pin-k" transform="translate(300 520)"><circle r="26" class="halo"/><circle r="11"/></g>
+          <g class="pin pin-s" transform="translate(850 190)"><circle r="26" class="halo"/><rect x="-10" y="-10" width="20" height="20" rx="3"/></g>
+          <g class="vol" id="volDot" transform="translate(760 600)"><circle r="20" class="halo"/><circle r="8"/></g>
+          <text x="280" y="566" class="lbl" text-anchor="end">Pickup · kitchen</text>
+          <text x="828" y="248" class="lbl" text-anchor="end">Drop-off ·</text><text x="828" y="272" class="lbl" text-anchor="end">shelter</text>
+          <text x="760" y="650" class="lbl" text-anchor="middle">Volunteer</text>
+          <g class="compass" transform="translate(944 664)"><path d="M0,-22 L7,6 L0,1 L-7,6 Z"/><text y="26" text-anchor="middle" class="lbl sm">N</text></g>
+          <g class="scale" transform="translate(40 684)"><path d="M0,0 H120 M0,-6 V6 M120,-6 V6"/><text x="132" y="5" class="lbl sm">500 m</text></g>
+        </svg>
+        <span class="crop tl" aria-hidden="true"></span><span class="crop tr" aria-hidden="true"></span><span class="crop bl" aria-hidden="true"></span><span class="crop br" aria-hidden="true"></span>
+        <figcaption class="mono cap">Illustrative route and times</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="chapter ch3" id="ch3" data-pose="delivered" aria-labelledby="ch3-title">
+    <span class="numeral" data-depth="-0.25" aria-hidden="true">III</span>
+    <div class="wrap ch-grid ch-grid-r">
+      <div class="ch-copy">
+        <div class="ch-head">
+          <p class="label mono"><span class="saf">III</span> <span class="t">22:08</span> <span aria-hidden="true">·</span> <span>At the shelter</span></p>
+          <h3 class="ch-title" id="ch3-title" data-i18n="timeline.delivered">Delivered</h3>
+        </div>
+        <ol class="steps">
+          <li class="step step-d">
+            <p class="role mono"><span class="key key-d" aria-hidden="true"></span><span data-i18n="landing.forDonors">If you have extra food</span></p>
+            <h4 data-i18n="landing.donor3">See where it went</h4>
+            <p data-i18n="landing.donor3b">You get a message when the food is delivered, and how many people it fed.</p>
+          </li>
+          <li class="step step-v">
+            <p class="role mono"><span class="key key-v" aria-hidden="true"></span><span data-i18n="landing.forVolunteers">If you want to help</span></p>
+            <h4 data-i18n="landing.vol3">Deliver and mark done</h4>
+            <p data-i18n="landing.vol3b">Take it to a shelter or people in need, then tell us how many you fed.</p>
+          </li>
+        </ol>
+        <aside class="note" aria-label="Example message">
+          <p class="ticket-k mono">Example message</p>
+          <p class="note-t">Delivered: 40 plates to the shelter nearby.</p>
+        </aside>
+      </div>
+      <div class="slot slot-delivered" data-slot="delivered"></div>
+    </div>
+  </section>
+
+  <!-- DAY: counters, trust, NGO on warm cream -->
+  <div class="day" id="day">
+    <div class="day-bg" aria-hidden="true"><div class="sunrise" id="sunrise"></div><div class="day-fill"></div></div>
+
+    <section class="live" id="live" data-pose="live" aria-labelledby="live-title">
+      <div class="wrap live-grid">
+        <div class="live-head">
+          <p class="label mono"><span class="saf-ink">IV</span> <span>Every tiffin, counted</span></p>
+          <h2 class="h2" id="live-title" data-i18n="landing.liveTitle" data-split="lines">So far on SaveAahar</h2>
+        </div>
+        <ul class="counts">
+          <li><span class="num mono" data-count="12480">12,480</span><span class="cl" data-i18n="impact.meals">Meals delivered</span></li>
+          <li><span class="num mono" data-count="1236">1,236</span><span class="cl" data-i18n="impact.donations">Donations completed</span></li>
+          <li><span class="num mono" data-count="342">342</span><span class="cl" data-i18n="impact.volunteers">Volunteers who delivered</span></li>
+          <li><span class="num mono"><span data-count="4992">4,992</span><small> kg</small></span><span class="cl" data-i18n="impact.kgSaved">Food saved</span></li>
+        </ul>
+        <div class="live-notes">
+          <p class="sample mono"><span class="tag">Sample</span> Sample figures for this demo. The app shows live counts.</p>
+          <p class="kgnote"><span data-i18n="impact.kgNote">Food saved is an estimate: 0.4 kg per plate.</span> <a class="ulink" href="https://saveaahar.duckdns.org/impact" data-i18n="landing.seeImpact">See full impact</a></p>
+        </div>
+        <div class="slot slot-live" data-slot="live"></div>
+      </div>
+    </section>
+
+    <section class="trust" id="trust" data-pose="trust" aria-labelledby="trust-title">
+      <div class="wrap trust-grid">
+        <div class="trust-head">
+          <p class="label mono"><span class="saf-ink">V</span> <span>Before any food moves</span></p>
+          <h2 class="h2" id="trust-title" data-i18n="landing.trustTitle" data-split="lines">Safe and simple</h2>
+        </div>
+        <ol class="rows">
+          <li><span class="rn mono">01</span><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><p data-i18n="landing.trust1">NGOs and food businesses can get a verified badge after we check their registration.</p></li>
+          <li><span class="rn mono">02</span><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12.5l2 2 4-4.5M8.5 17.5h7"/></svg></span><p data-i18n="landing.trust2">Donors confirm a short food-safety checklist before cooked food is shared.</p></li>
+          <li><span class="rn mono">03</span><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg></span><p data-i18n="landing.trust3">Only one person can claim each donation, so nobody makes a wasted trip.</p></li>
+        </ol>
+        <div class="slot slot-trust" data-slot="trust"></div>
+      </div>
+    </section>
+
+    <section class="ngo" id="ngo" data-pose="ngo" aria-labelledby="ngo-title">
+      <div class="marquee" aria-hidden="true">
+        <div class="mq-track" id="mqTrack">
+          <span class="mq-item">Extra food? <em>Let it reach someone hungry.</em></span><span class="mq-dot"></span>
+          <span class="mq-item" lang="hi">खाना बच गया? <em>उसे किसी भूखे तक पहुँचाइए।</em></span><span class="mq-dot"></span>
+          <span class="mq-item">Extra food? <em>Let it reach someone hungry.</em></span><span class="mq-dot"></span>
+          <span class="mq-item" lang="hi">खाना बच गया? <em>उसे किसी भूखे तक पहुँचाइए।</em></span><span class="mq-dot"></span>
+        </div>
+      </div>
+      <div class="wrap ngo-grid">
+        <div class="ngo-copy">
+          <p class="label mono"><span class="saf-ink">VI</span> <span>The other end of the trail</span></p>
+          <h2 class="h2 ngo-title" id="ngo-title" data-i18n="landing.ngoLine" data-split="lines">Run an NGO or shelter?</h2>
+          <a class="btn btn-ink" data-magnetic href="https://saveaahar.duckdns.org/signup"><span data-i18n="landing.ngoLink">Ask for food here</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
+          <p class="ngo-sub"><a class="ulink" href="https://saveaahar.duckdns.org/donate/new" data-i18n="landing.ctaDonate">I have extra food</a> <span aria-hidden="true">·</span> <a class="ulink" href="https://saveaahar.duckdns.org/near" data-i18n="landing.ctaHelp">I want to help deliver</a></p>
+        </div>
+        <div class="slot slot-ngo" data-slot="ngo"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="lid-edge" aria-hidden="true"><svg viewBox="0 0 1440 160" preserveAspectRatio="none"><path id="lidEdge" d="M0,0 H1440 V160 Q720,160 0,160 Z"/></svg></div>
+</main>
+
+<footer class="foot" id="foot" data-pose="foot">
+  <div class="foot-in">
+    <div class="wrap foot-top">
+      <div class="slot slot-foot" data-slot="foot"></div>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="https://saveaahar.duckdns.org/donate/new" data-i18n="landing.ctaDonate">I have extra food</a>
+        <a href="https://saveaahar.duckdns.org/near" data-i18n="landing.ctaHelp">I want to help deliver</a>
+        <a href="https://saveaahar.duckdns.org/signup" data-i18n="landing.ngoLink">Ask for food here</a>
+        <a href="https://saveaahar.duckdns.org/impact" data-i18n="nav.impact">Impact</a>
+        <a href="https://saveaahar.duckdns.org/signin" data-i18n="auth.signIn">Sign in</a>
+      </nav>
+    </div>
+    <p class="giant" aria-label="SaveAahar"><span class="giant-w" aria-hidden="true">Save<em>Aahar</em></span></p>
+    <div class="wrap foot-base">
+      <p class="mono">SaveAahar · <span lang="hi">आहार</span> · food rescue for your neighbourhood</p>
+      <p class="credits">Tiffin modelled in code with three.js (MIT). Motion: GSAP with ScrollTrigger and SplitText (GreenSock standard licence), Lenis (MIT). Type: Newsreader, Noto Sans, Noto Sans Devanagari, Noto Serif Devanagari, JetBrains Mono (SIL Open Font Licence). FAO figure: Food and Agriculture Organization of the United Nations.</p>
+    </div>
+  </div>
+</footer>
+
+<p class="demo-tag mono">Design demo A · not the live app</p>
+<div class="cursor" aria-hidden="true"><span class="c-dot"></span><span class="c-ring"><span class="c-label">Drag</span></span></div>
+
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <!-- SaveAahar helping-hands mark, paths exactly as public/favicon.svg; colours only -->
+  <symbol id="mark" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="14" class="mk-bg"/>
+    <g transform="translate(6.4 7) scale(0.8)" fill="none" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" class="mk-ln">
+      <path class="mk-heart" d="M32 25 C24.8 20.6 23.4 14.8 27.2 13.2 C29.7 12.2 31.4 13.8 32 15.4 C32.6 13.8 34.3 12.2 36.8 13.2 C40.6 14.8 39.2 20.6 32 25 Z" stroke-width="1.6"/>
+      <path d="M18 30.5 H46"/>
+      <path d="M20 30.5 C21.6 36.2 26 38.6 32 38.6 C38 38.6 42.4 36.2 44 30.5"/>
+      <path d="M29.6 57 C21 55 11.5 48 7.2 35.5 C6.4 32.6 10 31.2 11.6 33.8 C15.5 40.5 21.5 43.6 29.6 44.2"/>
+      <path d="M34.4 57 C43 55 52.5 48 56.8 35.5 C57.6 32.6 54 31.2 52.4 33.8 C48.5 40.5 42.5 43.6 34.4 44.2"/>
+    </g>
+  </symbol>
+  <!-- Still tiffin, shown when WebGL is not available -->
+  <symbol id="still" viewBox="0 0 200 300">
+    <defs>
+      <linearGradient id="stl" x1="0" x2="1"><stop offset="0" stop-color="#6E7885"/><stop offset=".32" stop-color="#E8EDF2"/><stop offset=".55" stop-color="#AEB7C1"/><stop offset=".8" stop-color="#5D6773"/><stop offset="1" stop-color="#8E98A4"/></linearGradient>
+    </defs>
+    <path d="M36 70 V44 Q36 22 58 22 H142 Q164 22 164 44 V70" fill="none" stroke="url(#stl)" stroke-width="7"/>
+    <rect x="70" y="14" width="60" height="16" rx="8" fill="#1d1613"/>
+    <rect x="30" y="66" width="10" height="214" rx="3" fill="url(#stl)"/><rect x="160" y="66" width="10" height="214" rx="3" fill="url(#stl)"/>
+    <rect x="44" y="78" width="112" height="16" rx="8" fill="url(#stl)"/>
+    <rect x="46" y="94" width="108" height="58" rx="10" fill="url(#stl)"/>
+    <rect x="46" y="156" width="108" height="58" rx="10" fill="url(#stl)"/>
+    <rect x="46" y="218" width="108" height="58" rx="10" fill="url(#stl)"/>
+    <rect x="40" y="276" width="120" height="6" rx="3" fill="#7d8792"/>
+  </symbol>
+</svg>
+
+<script src="../vendor/gsap.min.js"></script>
+<script src="../vendor/ScrollTrigger.min.js"></script>
+<script src="../vendor/SplitText.min.js"></script>
+<script src="../vendor/lenis.min.js"></script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
