@@ -8,8 +8,10 @@ import { useQuery } from "../../hooks/useQuery";
 import { useI18n } from "../../i18n";
 import { formatNumber, formatTime } from "../../i18n/format";
 import { DEFAULT_CENTER } from "../../lib/geo";
-import { listingKm } from "../city/cityData";
-import { formatKm, SAMPLE_LISTINGS, todayAt } from "./sample";
+
+function formatKm(km: number, lang: "en" | "hi"): string {
+  return new Intl.NumberFormat(lang === "hi" ? "hi-IN" : "en-IN", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(km);
+}
 
 function FoodMark({ type }: { type: FoodType }) {
   const { t } = useI18n();
@@ -27,45 +29,6 @@ function Bar({ left }: { left: number }) {
     <span className="lp-l-bar" aria-hidden="true">
       <span style={{ "--left": Math.max(0, Math.min(1, left)).toFixed(3) } as CSSProperties} />
     </span>
-  );
-}
-
-function SampleList({ hover, pinned, onHover, onPin }: { hover: number; pinned: number; onHover: (i: number) => void; onPin: (i: number) => void }) {
-  const { t, lang } = useI18n();
-  return (
-    <ul className="lp-near-list">
-      {SAMPLE_LISTINGS.map((l, i) => (
-        <li key={l.dish}>
-          <button
-            type="button"
-            className={`lp-listing${hover === i ? " is-lit" : ""}`}
-            aria-pressed={pinned === i}
-            onPointerEnter={(e) => e.pointerType === "mouse" && onHover(i)}
-            onPointerLeave={(e) => e.pointerType === "mouse" && onHover(-1)}
-            onFocus={() => onHover(i)}
-            onBlur={() => onHover(-1)}
-            onClick={() => onPin(pinned === i ? -1 : i)}
-          >
-            <span className="lp-l-top">
-              <span className="lp-l-dish">{t(l.dish)}</span>
-              <FoodMark type={l.type} />
-            </span>
-            <span className="lp-l-meta">
-              <span>{t(l.kind)}</span>
-              <span aria-hidden="true">·</span>
-              <span className="lp-num">{t("listing.servings", { n: formatNumber(l.servings, lang) })}</span>
-            </span>
-            <span className="lp-l-foot mono">
-              <span>
-                {t("post.pickupUntil")} {formatTime(todayAt(l.until), lang)}
-              </span>
-              <span className="lp-l-km">{t("listing.kmAway", { km: formatKm(listingKm[i]!, lang) })}</span>
-            </span>
-            <Bar left={l.left} />
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -106,11 +69,30 @@ function RealList({ listings }: { listings: Listing[] }) {
   );
 }
 
+/** Signed out: what the panel is for and the two ways in. No listings, and no call to the protected endpoint. */
+function SignedOut() {
+  const { t } = useI18n();
+  return (
+    <div className="lp-near-intro">
+      <p className="lp-near-lead">{t("landing.near.lead")}</p>
+      <p className="lp-near-who">{t("landing.near.who")}</p>
+      <div className="lp-near-actions">
+        <Link to="/signin" className="lp-btn lp-btn-solid lp-btn-sm">
+          <span>{t("auth.signIn")}</span>
+        </Link>
+        <Link to="/signup" className="lp-btn lp-btn-line lp-btn-sm">
+          <span>{t("landing.near.join")}</span>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 /**
- * "Food near me" beside the map. Signed out: the sample pickups, which light their pin and route on the map.
- * Signed in: the four closest real listings from the API (the map stays illustrative and says so).
+ * "Food near me" beside the map. Signed in: the four closest real listings from the API, with loading, error and
+ * empty states. Signed out: a short invitation to sign in or join; the map stays an illustration and says so.
  */
-export function NearPanel({ hover, pinned, onHover, onPin }: { hover: number; pinned: number; onHover: (i: number) => void; onPin: (i: number) => void }) {
+export function NearPanel() {
   const { t, lang } = useI18n();
   const { user } = useAuth();
   const api = useApi();
@@ -124,7 +106,6 @@ export function NearPanel({ hover, pinned, onHover, onPin }: { hover: number; pi
   const real = Boolean(user);
   const listings = data?.listings ?? [];
   const canSeeAll = user?.role === "volunteer" || user?.role === "ngo";
-  const count = real ? listings.length : SAMPLE_LISTINGS.length;
 
   return (
     <aside className="lp-near" aria-labelledby="near-title" aria-busy={real && loading}>
@@ -132,17 +113,16 @@ export function NearPanel({ hover, pinned, onHover, onPin }: { hover: number; pi
         <h2 id="near-title" className="lp-near-title">
           {t("near.title")}
         </h2>
-        {!real && <span className="lp-chip mono">{t("landing.near.sample")}</span>}
       </div>
-      {(!real || data) && (
+      {real && data && (
         <p className="lp-near-sub mono">
-          <span>{t("near.count", { n: formatNumber(count, lang) })}</span>
+          <span>{t("near.count", { n: formatNumber(listings.length, lang) })}</span>
           <span aria-hidden="true">·</span>
           <span>{t("landing.near.closest")}</span>
         </p>
       )}
       {!real ? (
-        <SampleList hover={hover} pinned={pinned} onHover={onHover} onPin={onPin} />
+        <SignedOut />
       ) : loading && !data ? (
         <div className="lp-near-state" aria-hidden="true">
           <span className="skeleton" />
@@ -164,14 +144,13 @@ export function NearPanel({ hover, pinned, onHover, onPin }: { hover: number; pi
         <RealList listings={listings} />
       )}
       <div className="lp-near-hint mono">
-        {real ? t("landing.near.realNote") : t("landing.near.hint")}
+        {real ? t("landing.near.realNote") : t("landing.near.mapNote")}
         {real && canSeeAll && (
           <Link to="/near" className="lp-near-all">
             {t("landing.near.all")}
           </Link>
         )}
       </div>
-      {!real && <p className="sr-only">{t("landing.near.sampleNote")}</p>}
     </aside>
   );
 }
