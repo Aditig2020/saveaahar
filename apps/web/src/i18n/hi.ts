@@ -110,7 +110,6 @@ export const hi: Record<MessageKey, string> = {
   "landing.trust1": "रजिस्ट्रेशन जाँचने के बाद NGO और खाने के व्यवसायों को सत्यापित बैज मिलता है।",
   "landing.trust2": "पका खाना देने से पहले दानदाता खाने की सुरक्षा की छोटी जाँच-सूची भरते हैं।",
   "landing.trust3": "हर दान को सिर्फ़ एक ही व्यक्ति ले सकता है, ताकि किसी का चक्कर बेकार न जाए।",
-  "footer.credits": "फ़ॉन्ट: Space Grotesk, IBM Plex Sans, IBM Plex Mono और Noto Sans Devanagari (SIL Open Font License)। नक्शा: three.js (MIT) से बना एक चित्रित मोहल्ला।",
   "landing.ngoCaption": "नक्शे पर नीले पिन वे आश्रय और NGO हैं जिन्हें खाना मिलता है।",
   "landing.source": "स्रोत:",
   "landing.whyCaption": "नक्शे पर हर तीन में से एक इमारत जलती है: यह एक-तिहाई की तस्वीर है, कोई माप नहीं।",

@@ -417,7 +417,7 @@
   gap: 6px;
   width: 100%;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   background: transparent;
   border: 0;
   padding: 14px 18px 14px 20px;
@@ -1195,12 +1195,6 @@
 .footer-word-inner {
   display: block;
 }
-.footer-credits {
-  text-transform: none;
-  letter-spacing: 0.02em;
-  max-width: 70ch;
-}
-
 /* ---------- motion: word reveals, statement fill, reticle ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .motion-ok [data-reveal="words"] .w {

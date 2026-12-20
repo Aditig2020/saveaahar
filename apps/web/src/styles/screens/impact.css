@@ -220,7 +220,7 @@
   font: 400 12px/1.2 var(--f-body);
 }
 .chart-table summary {
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   font-weight: 500;
   margin-top: 10px;
   min-height: 44px;

@@ -28,7 +28,7 @@
   color: var(--solid-fg);
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
 }
 .photo-remove:hover {
   background: var(--danger);
@@ -47,7 +47,7 @@
   font: 500 11px/1.25 var(--f-mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   color: var(--text-2);
   background:
     repeating-linear-gradient(0deg, transparent 0 15px, var(--hair) 15px 16px),

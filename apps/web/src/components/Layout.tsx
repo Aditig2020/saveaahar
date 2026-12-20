@@ -186,16 +186,11 @@ export function Layout() {
             </p>
           </div>
           {home && (
-            <>
-              <p className="footer-word" aria-hidden="true">
-                <span className="footer-word-inner">SaveAahar</span>
-              </p>
-              <div className="footer-base mono">
-                <span>© SaveAahar</span>
-                <span className="footer-credits">{t("footer.credits")}</span>
-              </div>
-            </>
+            <p className="footer-word" aria-hidden="true">
+              <span className="footer-word-inner">SaveAahar</span>
+            </p>
           )}
+          <p className="footer-base mono">© 2027 SaveAahar</p>
         </div>
       </footer>
 

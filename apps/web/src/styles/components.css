@@ -184,7 +184,7 @@
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-2);
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   transition:
     color var(--dur) var(--ease),
     border-color var(--dur) var(--ease),
@@ -256,7 +256,7 @@
   font-weight: 500;
   font-size: 12px;
   letter-spacing: 0.04em;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   color: var(--text-2);
   transition:
     background-color var(--dur) var(--ease),
@@ -409,14 +409,13 @@
   transform-origin: left;
 }
 .footer-base {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-5);
-  margin-top: var(--space-5);
+  margin: var(--space-5) 0 0;
   padding-top: var(--space-4);
   border-top: 1px solid var(--hair);
   color: var(--text-muted);
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0.02em;
 }
 
 /* ---------- Page scaffolding ----------
@@ -589,7 +588,7 @@
   font-weight: 500;
   font-size: var(--step-0);
   text-decoration: none;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   transition:
     transform var(--dur) var(--ease),
     background-color var(--dur) var(--ease),
@@ -669,7 +668,7 @@
   text-decoration: underline;
   text-decoration-color: var(--leaf);
   text-underline-offset: 3px;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -716,7 +715,7 @@
 .chip-button {
   min-height: 44px;
   padding: 0 16px;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   font: 500 15px/1.2 var(--f-body);
   letter-spacing: 0;
   text-transform: none;
@@ -858,7 +857,7 @@ select {
     calc(100% - 15px) 52%;
   background-size: 5px 5px;
   background-repeat: no-repeat;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
 }
 input:hover:not(:disabled),
 select:hover:not(:disabled),
@@ -891,7 +890,7 @@ input[type="range"] {
   width: 100%;
   accent-color: var(--leaf-ink);
   min-height: 44px;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
 }
 input[type="checkbox"] {
   accent-color: var(--leaf-ink);
@@ -904,7 +903,7 @@ input[type="checkbox"] {
   gap: 12px;
   align-items: center;
   min-height: 44px;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
 }
 /* Buttons keep their own corners when focused. */
 .btn:focus-visible,
@@ -1144,7 +1143,7 @@ input[type="checkbox"] {
   border: 1px solid var(--hair-2);
   background: transparent;
   color: var(--text-2);
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   transition:
     color var(--dur) var(--ease),
     border-color var(--dur) var(--ease);

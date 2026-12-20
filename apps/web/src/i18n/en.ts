@@ -108,7 +108,6 @@ export const en = {
   "landing.trust1": "NGOs and food businesses can get a verified badge after we check their registration.",
   "landing.trust2": "Donors confirm a short food-safety checklist before cooked food is shared.",
   "landing.trust3": "Only one person can claim each donation, so nobody makes a wasted trip.",
-  "footer.credits": "Type: Space Grotesk, IBM Plex Sans, IBM Plex Mono and Noto Sans Devanagari (SIL Open Font License). Map: a drawn neighbourhood made with three.js (MIT).",
   "landing.ngoCaption": "Blue pins on the map are shelters and NGOs that receive food.",
   "landing.source": "Source:",
   "landing.whyCaption": "On the map, one block in three lights up: a picture of one-third, not a measurement.",
