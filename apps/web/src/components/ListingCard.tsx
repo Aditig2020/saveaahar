@@ -5,7 +5,7 @@ import { photoUrl } from "../api/client";
 import { useI18n } from "../i18n";
 import { formatNumber } from "../i18n/format";
 import { Icon, type IconName } from "./Icon";
-import { FoodTypeMark, PickupCountdown, StatusChip, VerifiedBadge } from "./ListingBits";
+import { FoodTypeMark, PickupBar, PickupCountdown, StatusChip, VerifiedBadge } from "./ListingBits";
 
 const CATEGORY_ICON: Record<FoodCategory, IconName> = {
   cooked: "heart",
@@ -40,6 +40,7 @@ export function ListingCard({
 }) {
   const { t, lang } = useI18n();
   const donorName = listing.donor.orgName ?? listing.donor.name;
+  const live = showCountdown && listing.status === "available";
   return (
     <article className="card listing-card">
       <FoodPhoto listing={listing} />
@@ -48,28 +49,33 @@ export function ListingCard({
           <h3 className="listing-title">
             <Link to={`/listings/${listing.id}`}>{listing.title}</Link>
           </h3>
-          {showStatus && <StatusChip status={listing.status} />}
+          {showStatus ? <StatusChip status={listing.status} /> : <FoodTypeMark type={listing.foodType} />}
         </div>
-        <p className="listing-meta">
-          <FoodTypeMark type={listing.foodType} />
-          <span className="dot" aria-hidden="true">·</span>
-          <span>{t("listing.servings", { n: formatNumber(listing.servings, lang) })}</span>
-          <span className="dot" aria-hidden="true">·</span>
-          <span>{t(`category.${listing.category}`)}</span>
-        </p>
         <p className="listing-meta">
           <span>{donorName}</span>
           <VerifiedBadge verified={listing.donor.verified} />
-          {listing.distanceKm !== null && (
+          <span className="dot" aria-hidden="true">·</span>
+          <span className="num">{t("listing.servings", { n: formatNumber(listing.servings, lang) })}</span>
+          <span className="dot" aria-hidden="true">·</span>
+          <span>{t(`category.${listing.category}`)}</span>
+          {showStatus && (
             <>
               <span className="dot" aria-hidden="true">·</span>
-              <span className="distance">
-                <Icon name="pin" size={14} /> {t("listing.kmAway", { km: listing.distanceKm.toFixed(1) })}
-              </span>
+              <FoodTypeMark type={listing.foodType} />
             </>
           )}
         </p>
-        {showCountdown && listing.status === "available" && <PickupCountdown listing={listing} compact />}
+        {(live || listing.distanceKm !== null) && (
+          <p className="listing-foot">
+            {live ? <PickupCountdown listing={listing} compact /> : <span />}
+            {listing.distanceKm !== null && (
+              <span className="distance">
+                <Icon name="pin" size={13} /> {t("listing.kmAway", { km: listing.distanceKm.toFixed(1) })}
+              </span>
+            )}
+          </p>
+        )}
+        {live && <PickupBar listing={listing} />}
         {children && <div className="listing-actions">{children}</div>}
       </div>
     </article>

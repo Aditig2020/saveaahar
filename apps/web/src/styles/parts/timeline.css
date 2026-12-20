@@ -1,0 +1,168 @@
+/*
+ * Food's journey: posted, claimed, picked up, delivered. A hairline rail that fills with leaf as the food moves, done
+ * steps in leaf, the current step in solid ink with a leaf halo (still with reduced motion).
+ */
+.timeline-wrap {
+  margin-top: 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--hair);
+}
+.timeline-wrap > .section-title {
+  font: 500 12px/1.4 var(--f-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 18px;
+}
+:lang(hi) .timeline-wrap > .section-title {
+  font: 600 14px/1.5 var(--f-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.timeline {
+  --fill: 0;
+  --gap: var(--ground);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  position: relative;
+}
+.timeline::before,
+.timeline::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 12.5%;
+  height: 2px;
+  border-radius: 2px;
+}
+.timeline::before {
+  right: 12.5%;
+  background: var(--hair-2);
+}
+.timeline::after {
+  width: calc(75% * var(--fill));
+  background: var(--leaf);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--leaf) 55%, transparent);
+  transition: width var(--dur-slow) var(--ease);
+}
+.timeline-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 0 2px;
+}
+.timeline-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gap);
+  border: 1.5px solid var(--hair-2);
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  transition:
+    background-color var(--dur-slow) var(--ease),
+    border-color var(--dur-slow) var(--ease),
+    color var(--dur-slow) var(--ease);
+}
+.timeline-dot .icon {
+  width: 16px;
+  height: 16px;
+}
+.timeline-step.is-done .timeline-dot {
+  background: var(--leaf-tint);
+  border-color: var(--leaf-ink);
+  color: var(--leaf-ink);
+}
+.timeline-step.is-current .timeline-dot {
+  background: var(--solid-bg);
+  border-color: var(--solid-bg);
+  color: var(--solid-fg);
+  box-shadow:
+    0 0 0 4px var(--gap),
+    0 0 0 5px var(--leaf);
+}
+.timeline-step:last-child.is-current .timeline-dot {
+  background: var(--leaf-ink);
+  border-color: var(--leaf-ink);
+  color: var(--raised);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .timeline-step.is-current:not(:last-child) .timeline-dot {
+    animation: tl-halo 2.4s var(--e-inout) infinite;
+  }
+}
+@keyframes tl-halo {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 4px var(--gap),
+      0 0 0 5px var(--leaf);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px var(--gap),
+      0 0 0 5px var(--leaf),
+      0 0 0 11px color-mix(in srgb, var(--leaf) 18%, transparent);
+  }
+}
+.timeline-label {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+.timeline-step.is-done .timeline-label {
+  color: var(--text);
+}
+:lang(hi) .timeline-label {
+  font-weight: 600;
+  line-height: 1.45;
+}
+.timeline-time {
+  font: 400 11px/1.4 var(--f-mono);
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  min-height: 1em;
+  font-variant-numeric: tabular-nums;
+}
+:lang(hi) .timeline-time {
+  font-family: var(--f-body);
+  font-size: 12px;
+}
+.timeline.is-stopped::after {
+  display: none;
+}
+.timeline.is-stopped .timeline-dot {
+  opacity: 0.5;
+}
+.timeline-stopped {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--r-m);
+  padding: 10px 14px;
+  margin: 0 0 18px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--raised-2);
+  border: 1px solid var(--hair-2);
+  box-shadow: inset 3px 0 0 var(--text-muted);
+}
+@media (max-width: 420px) {
+  .timeline-label {
+    font-size: 12.5px;
+  }
+  .timeline-time {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}

@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentProps } from "react";
 import { Skeleton } from "./Feedback";
+import "../styles/parts/maps.css";
 
 // Leaflet is only loaded when a map is actually shown.
 const LazyMapView = lazy(() => import("./map/MapView"));

@@ -1,26 +1,4 @@
-/* Night theme extras that tokens alone don't cover: the map tiles, Leaflet's own widgets and the logo. */
-
-:root[data-theme="dark"] .leaflet-tile-pane {
-  /* OpenStreetMap only has day tiles; invert them into a soft graphite night map instead of adding a paid tile service. */
-  filter: invert(0.92) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.45);
-}
-:root[data-theme="dark"] .leaflet-container {
-  background: #161b18;
-}
-:root[data-theme="dark"] .leaflet-popup-content-wrapper,
-:root[data-theme="dark"] .leaflet-popup-tip,
-:root[data-theme="dark"] .leaflet-bar a {
-  background: var(--surface);
-  color: var(--ink);
-  border-color: var(--line);
-}
-:root[data-theme="dark"] .leaflet-control-attribution {
-  background: rgba(23, 28, 25, 0.85);
-  color: var(--ink-muted);
-}
-:root[data-theme="dark"] .leaflet-control-attribution a {
-  color: var(--leaf-ink);
-}
+/* Night theme extras that tokens alone don't cover. Map tiles and Leaflet's widgets live in styles/parts/maps.css. */
 
 /* The mark is leaf green by day and a lighter green by night. */
 :root[data-theme="dark"] .logo-mark {

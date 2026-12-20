@@ -1,83 +1,153 @@
-/* ---------- Sign up ---------- */
+/*
+ * Styles for the screens that load with the app shell (sign in, join, not found). Every other screen brings its own
+ * stylesheet with its code (see styles/screens and styles/parts), so first loads stay small.
+ */
+
+/* ---------- Sign in and join ---------- */
+.auth {
+  position: relative;
+  isolation: isolate;
+}
+/* A patch of the home page's grid paper behind the title, fading out. Decoration only. */
+.auth::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -32px -48px auto;
+  height: 320px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 39px, var(--hair) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, var(--hair) 39px 40px);
+  -webkit-mask-image: radial-gradient(ellipse 55% 100% at 50% 0%, #000 15%, transparent 80%);
+  mask-image: radial-gradient(ellipse 55% 100% at 50% 0%, #000 15%, transparent 80%);
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .auth::before {
+    inset: -24px 0 auto;
+  }
+}
+.auth > .card:not(.demo-box) {
+  box-shadow: var(--shadow);
+}
+.auth .center a {
+  font-weight: 500;
+}
+
 .role-cards {
   border: 0;
   padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 10px;
+}
+.role-cards > legend {
+  margin-bottom: 10px;
 }
 .role-card {
+  position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: var(--space-3);
+  gap: 14px;
   align-items: center;
-  background: var(--surface);
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  padding: var(--space-4);
+  background: var(--raised);
+  border: 1px solid var(--hair-2);
+  border-radius: var(--r-l);
+  padding: 16px 18px;
   cursor: pointer;
   transition:
     border-color var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease),
-    transform var(--dur) var(--ease);
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
 }
 .role-card:hover {
-  border-color: var(--saffron);
+  border-color: var(--text-muted);
 }
 .role-card:has(input:focus-visible) {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 .role-card.is-selected {
-  border-color: var(--saffron-strong);
-  box-shadow: 0 0 0 4px var(--saffron-soft);
+  border-color: var(--leaf-ink);
+  box-shadow: inset 0 0 0 1px var(--leaf-ink);
+  background: color-mix(in srgb, var(--leaf-tint) 60%, var(--raised));
 }
+/* The three roles wear the map legend's colours: food waiting (saffron), the volunteer's route (leaf), shelters (steel). */
 .role-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-m);
   display: grid;
   place-items: center;
-  background: var(--saffron-soft);
-  color: var(--saffron-deep);
+  background: var(--status-wait-tint);
+  color: var(--status-wait-ink);
 }
 .role-icon-volunteer {
-  background: var(--green-soft);
-  color: var(--green-deep);
+  background: var(--leaf-tint);
+  color: var(--leaf-ink);
 }
 .role-icon-ngo {
-  background: var(--blue-soft);
-  color: var(--text-blue);
+  background: var(--steel-tint);
+  color: var(--steel-ink);
 }
 .role-title {
   display: block;
-  font-weight: 800;
-  font-size: var(--step-1);
+  font: 500 18px/1.3 var(--f-display);
+  letter-spacing: -0.01em;
+}
+:lang(hi) .role-title {
+  font-weight: 600;
+  line-height: 1.45;
 }
 .role-body {
   display: block;
-  color: var(--ink-muted);
-  font-size: var(--step--1);
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 2px;
 }
 .role-check {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  border: 2px solid var(--line-strong);
+  border: 1.5px solid var(--hair-2);
   display: grid;
   place-items: center;
   color: transparent;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
 }
 .role-card.is-selected .role-check {
-  background: var(--fill-saffron);
-  border-color: var(--fill-saffron);
-  color: #fff;
-}
-.demo-box {
-  background: var(--amber-soft);
+  background: var(--leaf-ink);
+  border-color: var(--leaf-ink);
+  color: var(--raised);
 }
 
+/* Demo accounts (mock mode only): a dashed note, not a feature. */
+.demo-box {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--hair-2);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.demo-box strong {
+  font: 500 11px/1.4 var(--f-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-right: 6px;
+}
+:lang(hi) .demo-box strong {
+  font: 600 13px/1.5 var(--f-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ===== Not yet restyled (moved out screen by screen) ===== */
 /* ---------- Wizard ---------- */
 .wizard-steps {
   list-style: none;
@@ -321,55 +391,6 @@
 }
 .deliver-form h3 {
   margin: 0;
-}
-
-/* ---------- Notifications ---------- */
-.notif-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.notif-link {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--ink);
-  text-decoration: none;
-}
-a.notif-link:hover {
-  border-color: var(--saffron);
-  color: var(--ink);
-}
-.notif.is-unread .notif-link {
-  background: var(--tint-unread);
-  border-left: 5px solid var(--saffron-strong);
-}
-.notif-title {
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.unread-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--saffron-strong);
-  flex-shrink: 0;
-}
-.notif-body {
-  color: var(--ink-muted);
-}
-.notif-time {
-  font-size: 0.78rem;
-  color: var(--ink-muted);
 }
 
 /* ---------- Admin ---------- */

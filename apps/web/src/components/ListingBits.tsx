@@ -4,6 +4,7 @@ import { formatDuration, formatTime } from "../i18n/format";
 import { useNow } from "../hooks/useNow";
 import { Icon } from "./Icon";
 import { pickupState } from "../lib/pickup";
+import "../styles/parts/listing.css";
 
 export function StatusChip({ status }: { status: ListingStatus }) {
   const { t } = useI18n();
@@ -56,6 +57,20 @@ export function PickupCountdown({ listing, compact = false }: { listing: Pick<Li
           {formatTime(listing.pickupFrom, lang)}–{formatTime(listing.pickupUntil, lang)}
         </span>
       )}
+    </span>
+  );
+}
+
+/** A thin bar for the time left in the pickup window. Decoration: the countdown says the same in words. */
+export function PickupBar({ listing }: { listing: Pick<Listing, "pickupFrom" | "pickupUntil"> }) {
+  const now = useNow(30_000);
+  const s = pickupState(listing, now);
+  const span = new Date(listing.pickupUntil).getTime() - new Date(listing.pickupFrom).getTime();
+  const left = s.phase === "open" ? Math.min(1, s.ms / Math.max(1, span)) : s.phase === "soon" ? 1 : 0;
+  const tone = s.phase === "open" && s.ms < 30 * 60_000 ? "urgent" : s.phase;
+  return (
+    <span className={`pickup-bar pickup-bar-${tone}`} aria-hidden="true">
+      <span style={{ ["--left" as string]: left.toFixed(3) }} />
     </span>
   );
 }

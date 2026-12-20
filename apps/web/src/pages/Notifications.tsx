@@ -6,6 +6,7 @@ import { useNotifications } from "../hooks/useNotifications";
 import { useNow } from "../hooks/useNow";
 import { useI18n } from "../i18n";
 import { formatAgo } from "../i18n/format";
+import "../styles/screens/notifications.css";
 import { errorMessage } from "../lib/errors";
 
 /** Only follow links that stay inside the app. */

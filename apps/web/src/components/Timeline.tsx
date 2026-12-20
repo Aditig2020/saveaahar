@@ -3,6 +3,7 @@ import type { Listing, ListingStatus } from "@saveaahar/shared";
 import { useI18n } from "../i18n";
 import { formatDateTime } from "../i18n/format";
 import { Icon, type IconName } from "./Icon";
+import "../styles/parts/timeline.css";
 
 const STEPS: { status: ListingStatus; icon: IconName }[] = [
   { status: "available", icon: "bag" },

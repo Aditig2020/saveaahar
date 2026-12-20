@@ -42,7 +42,7 @@ export default function MapView({
       <MapContainer center={[center.lat, center.lng]} zoom={zoom} scrollWheelZoom={false} style={{ height: "100%", width: "100%" }}>
         <TileLayer url={OSM_TILES} attribution={OSM_ATTRIBUTION} />
         <Recenter center={center} zoom={zoom} />
-        {radiusKm && <Circle center={[center.lat, center.lng]} radius={radiusKm * 1000} pathOptions={{ color: "#B45309", weight: 1, fillOpacity: 0.04 }} />}
+        {radiusKm && <Circle center={[center.lat, center.lng]} radius={radiusKm * 1000} className="map-radius" pathOptions={{ weight: 1.5, fillOpacity: 0.05 }} />}
         <Marker position={[center.lat, center.lng]} icon={pinIcon("me")} keyboard={false} />
         {markers.map((m) => (
           <Marker key={m.id} position={[m.lat, m.lng]} icon={pinIcon(m.kind)} title={m.title} alt={m.title}>
