@@ -10,6 +10,7 @@ import { CenterLine } from "../components/SearchBar";
 import { RADII, useSearchCenter } from "../hooks/useSearchCenter";
 import { useQuery } from "../hooks/useQuery";
 import { useI18n } from "../i18n";
+import "../styles/screens/near.css";
 
 export default function FoodNearMe() {
   const api = useApi();

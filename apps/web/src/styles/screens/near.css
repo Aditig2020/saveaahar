@@ -1,0 +1,6 @@
+/* One stylesheet per screen, so each screen loads a single small file (better compressed than many). */
+/* Food near me. */
+@import "../parts/bits.css";
+@import "../parts/listing.css";
+@import "../parts/confirm.css";
+@import "../parts/search.css";

@@ -1,8 +1,8 @@
 /*
  * Design tokens: "Live neighbourhood". Night is a graphite map with one leaf-green signal; day is the same map on
  * pale stone paper with graphite ink. Saffron and steel are status colours only (waiting for pickup, shelter / NGO).
- * The first block holds the system's own names; the second keeps every older token name working by pointing it at
- * the new values, so screens that have not been redesigned yet still render. All text pairs meet WCAG AA.
+ * The first block holds the system's own names; the second keeps the few older names the shell still uses, pointed
+ * at the new values. All text pairs meet WCAG AA.
  */
 :root {
   /* ---- colour roles (day) ---- */
@@ -58,61 +58,22 @@
   --e-inout: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* =========================================================================================
-     Older token names, mapped onto the new system (used by screens not yet redesigned).
+     Older token names still used by the shell, mapped onto the new system.
      ========================================================================================= */
   --bg: var(--ground);
-  --surface: var(--raised);
-  --surface-2: var(--raised-2);
-  --surface-3: var(--raised-3);
   --ink: var(--text);
   --ink-muted: var(--text-2);
-  --line: var(--hair);
-  --line-strong: var(--hair-2);
 
-  --saffron: var(--status-wait);
-  --saffron-strong: var(--status-wait);
-  --saffron-deep: var(--status-wait-ink);
-  --saffron-soft: var(--status-wait-tint);
   --green: var(--leaf-ink);
-  --green-deep: var(--leaf-ink);
-  --green-soft: var(--leaf-tint);
   --red: var(--danger);
-  --red-soft: var(--danger-tint);
-  --amber-soft: #f4ead3;
-  --blue: var(--steel-ink);
-  --blue-soft: var(--steel-tint);
-  --nonveg: var(--nonveg-ink);
   --focus: var(--leaf-ink);
 
-  /* Solid fills behind white text. They stay the same in the night theme so the white text keeps its contrast. */
-  --fill-saffron: #a14d0a;
-  --fill-saffron-deep: #833d06;
-  --fill-green: #22703c;
-  --fill-green-deep: #1a5a30;
+  /* Solid red behind white text (notification count, danger button); the same in both themes. */
   --fill-red: #b42318;
 
   --header-bg: rgba(241, 239, 233, 0.86);
-  --line-saffron: #e8c79f;
-  --line-blue: #b9cbe3;
-  --line-green: #b3d3b9;
-  --line-red: #efc0b9;
-  --line-amber: #e3cf9c;
-  --text-blue: var(--steel-ink);
-  --text-amber: #6f4806;
-  --purple-soft: #ebe5f3;
-  --line-purple: #cfc2e3;
-  --text-purple: #563083;
-  --grey-soft: #e9e6de;
-  --text-grey: #4d5650;
-  --tint-saffron: #f8eee1;
-  --tint-green: #e9f2ea;
-  --tint-unread: #f7f5ef;
 
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(18, 22, 20, 0.06);
   --shadow: 0 2px 6px rgba(18, 22, 20, 0.05), 0 12px 32px rgba(18, 22, 20, 0.07);
 
   --font: var(--f-body);
@@ -121,7 +82,6 @@
   --step-1: 1.125rem;
   --step-2: 1.375rem;
   --step-3: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
-  --step-4: clamp(1.9rem, 1.4rem + 2.4vw, 3rem);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -166,24 +126,8 @@
   --solid-bg-hover: #ffffff;
   --veil: 15, 19, 17;
 
-  --amber-soft: #2a2414;
   --header-bg: rgba(15, 19, 17, 0.86);
-  --line-saffron: #5e4220;
-  --line-blue: #2c435f;
-  --line-green: #2f5238;
-  --line-red: #6e322b;
-  --line-amber: #5b4a1f;
-  --text-amber: #f0cf86;
-  --purple-soft: #231d2e;
-  --line-purple: #433759;
-  --text-purple: #cdb6f0;
-  --grey-soft: #1d2420;
-  --text-grey: #b4c0b8;
-  --tint-saffron: #211b14;
-  --tint-green: #142019;
-  --tint-unread: #18201b;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 18px 48px rgba(0, 0, 0, 0.4);
 }
 

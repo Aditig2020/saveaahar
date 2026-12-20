@@ -1,3 +1,10 @@
+/* One stylesheet per screen, so each screen loads a single small file (better compressed than many). */
+@import "../parts/bits.css";
+@import "../parts/listing.css";
+@import "../parts/timeline.css";
+@import "../parts/photos.css";
+@import "../parts/confirm.css";
+
 /*
  * One listing: photo (or a map tile), dish and status, the journey, and on the side what you can do now, where it is
  * and the food-safety answers.

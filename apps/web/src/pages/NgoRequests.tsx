@@ -14,6 +14,7 @@ import { fromLocalInput, toLocalInput } from "../i18n/format";
 import { errorMessage, isApiError } from "../lib/errors";
 import { DEFAULT_CENTER } from "../lib/geo";
 import { apiFieldErrors, fieldErrors } from "../lib/validation";
+import "../styles/screens/requests.css";
 
 function NewRequestForm({ onCreated, onCancel }: { onCreated: (r: FoodRequest) => void; onCancel: () => void }) {
   const api = useApi();

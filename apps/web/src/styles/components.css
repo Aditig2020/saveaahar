@@ -538,6 +538,31 @@
   }
 }
 
+/* ---------- Map box (the map itself loads with Leaflet: styles/parts/maps.css) ---------- */
+.map {
+  height: 400px;
+  border-radius: var(--r-l);
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  background: var(--raised-2);
+  position: relative;
+  z-index: 0;
+}
+.map-small {
+  height: 260px;
+}
+@media (max-width: 600px) {
+  .map {
+    height: 340px;
+  }
+  .map-small {
+    height: 240px;
+  }
+}
+.map-loading {
+  padding: var(--space-4);
+}
+
 /* ---------- Buttons ---------- */
 /* Tight radius, instrument feel. Primary is solid ink (graphite by day, near-white by night) with a small dot. */
 .btn {
@@ -613,11 +638,6 @@
   min-height: 40px;
   padding: 0 var(--space-4);
   font-size: 14px;
-}
-.btn-big {
-  min-height: 54px;
-  font-size: 15.5px;
-  padding: 0 22px;
 }
 .btn-block {
   width: 100%;
@@ -724,173 +744,6 @@
 .chip-pick:has(input:focus-visible) {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
-}
-
-/* Status: saffron is food waiting for pickup, leaf is on its way or done, steel is a shelter or NGO's request. */
-.chip-status::before,
-.chip[class*="chip-req-"]::before,
-.chip[class*="chip-v-"]::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  flex: none;
-}
-.chip-status {
-  transition:
-    background-color var(--dur-slow) var(--ease),
-    color var(--dur-slow) var(--ease);
-}
-.chip-available,
-.chip-v-pending {
-  color: var(--status-wait-ink);
-  background: var(--status-wait-tint);
-  border-color: color-mix(in srgb, var(--status-wait) 45%, transparent);
-}
-.chip-claimed {
-  color: var(--leaf-ink);
-  background: var(--leaf-tint);
-  border-color: color-mix(in srgb, var(--leaf) 45%, transparent);
-}
-/* Picked up: still moving, so a ring rather than a dot. */
-.chip-picked_up {
-  color: var(--leaf-ink);
-  background: transparent;
-  border-color: color-mix(in srgb, var(--leaf) 55%, transparent);
-}
-.chip-picked_up::before {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px currentColor;
-}
-/* Done: the one solid leaf chip. */
-.chip-delivered,
-.chip-req-fulfilled,
-.chip-v-approved {
-  color: var(--solid-fg);
-  background: var(--leaf-ink);
-  border-color: var(--leaf-ink);
-}
-.chip-expired,
-.chip-cancelled,
-.chip-req-closed {
-  color: var(--text-muted);
-  background: transparent;
-  border-color: var(--hair-2);
-}
-.chip-expired::before,
-.chip-cancelled::before,
-.chip-req-closed::before {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px currentColor;
-}
-.chip-req-open {
-  color: var(--steel-ink);
-  background: var(--steel-tint);
-  border-color: color-mix(in srgb, var(--steel) 45%, transparent);
-}
-.chip-v-rejected {
-  color: var(--danger);
-  background: var(--danger-tint);
-  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
-}
-
-.badge-verified {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--leaf-ink);
-  border: 1px solid color-mix(in srgb, var(--leaf) 45%, transparent);
-  border-radius: var(--r-s);
-  padding: 2px 6px 2px 4px;
-  font: 500 10.5px/1.3 var(--f-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  vertical-align: middle;
-  white-space: nowrap;
-}
-.badge-verified .icon {
-  width: 13px;
-  height: 13px;
-}
-:lang(hi) .badge-verified {
-  font: 500 12px/1.4 var(--f-body);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-/* The Indian veg / non-veg mark: a square with a dot (veg) or a triangle (non-veg), drawn as in the demo. */
-.foodmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.foodmark-box {
-  width: 13px;
-  height: 13px;
-  border: 1.5px solid var(--leaf-ink);
-  border-radius: 2px;
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-}
-.foodmark-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--leaf-ink);
-}
-.foodmark-nonveg .foodmark-box {
-  border-color: var(--nonveg-ink);
-}
-.foodmark-nonveg .foodmark-dot {
-  width: 0;
-  height: 0;
-  border-radius: 0;
-  background: transparent;
-  border-left: 3.5px solid transparent;
-  border-right: 3.5px solid transparent;
-  border-bottom: 6px solid var(--nonveg-ink);
-}
-.foodmark-mixed .foodmark-box {
-  border-right-color: var(--nonveg-ink);
-  border-bottom-color: var(--nonveg-ink);
-}
-.foodmark-mixed .foodmark-dot {
-  background: linear-gradient(135deg, var(--leaf-ink) 50%, var(--nonveg-ink) 50%);
-}
-.foodmark-vegan .foodmark-dot {
-  width: 4px;
-  height: 4px;
-  box-shadow: 0 0 0 1.5px var(--raised), 0 0 0 2.5px var(--leaf-ink);
-}
-/* As a tag on cards and the detail page: mono capitals in the mark's own colour. */
-.listing-meta .foodmark,
-.listing-top .foodmark,
-.request-card .foodmark {
-  font: 500 11px/1.3 var(--f-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.listing-meta .foodmark-veg,
-.listing-meta .foodmark-vegan,
-.listing-top .foodmark-veg,
-.listing-top .foodmark-vegan,
-.request-card .foodmark-veg,
-.request-card .foodmark-vegan {
-  color: var(--leaf-ink);
-}
-.listing-meta .foodmark-nonveg,
-.listing-top .foodmark-nonveg,
-.request-card .foodmark-nonveg {
-  color: var(--nonveg-ink);
-}
-:lang(hi) .listing-meta .foodmark,
-:lang(hi) .listing-top .foodmark,
-:lang(hi) .request-card .foodmark {
-  font: 500 12.5px/1.4 var(--f-body);
-  text-transform: none;
-  letter-spacing: 0;
 }
 
 /* ---------- Forms ---------- */
@@ -1049,92 +902,6 @@ input[type="checkbox"] {
   border-radius: var(--r-m);
 }
 
-/* Toggle switch: off is a line, on is leaf. */
-.switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  min-height: 44px;
-  font-weight: 500;
-}
-.switch input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-.switch-track {
-  flex: none;
-  width: 42px;
-  height: 24px;
-  border-radius: 999px;
-  border: 1.5px solid var(--text-muted);
-  background: transparent;
-  position: relative;
-  transition:
-    background-color var(--dur) var(--ease),
-    border-color var(--dur) var(--ease);
-}
-.switch-track::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--text-muted);
-  transition:
-    transform var(--dur) var(--ease),
-    background-color var(--dur) var(--ease);
-}
-.switch input:checked + .switch-track {
-  background: var(--leaf-ink);
-  border-color: var(--leaf-ink);
-}
-.switch input:checked + .switch-track::after {
-  transform: translateX(18px);
-  background: var(--raised);
-}
-.switch input:focus-visible + .switch-track {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-
-/* Segmented control: the same instrument as the EN/हिं switch in the header. */
-.seg {
-  display: inline-flex;
-  border: 1px solid var(--hair-2);
-  border-radius: var(--r-m);
-  padding: 3px;
-}
-.seg button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  background: transparent;
-  border-radius: 5px;
-  min-height: 40px;
-  padding: 0 14px;
-  font-weight: 500;
-  font-size: 14px;
-  cursor: pointer;
-  color: var(--text-2);
-  transition:
-    background-color var(--dur) var(--ease),
-    color var(--dur) var(--ease);
-}
-.seg button:hover {
-  color: var(--text);
-}
-.seg button.is-active {
-  background: var(--raised-2);
-  color: var(--text);
-  box-shadow: inset 0 -2px 0 var(--leaf);
-}
-
 /* ---------- Alerts, empty, skeleton ---------- */
 .alert {
   --tone: var(--text-muted);
@@ -1257,35 +1024,6 @@ input[type="checkbox"] {
   to {
     background-position: -200% 0;
   }
-}
-
-/* ---------- Inline confirm ---------- */
-.confirm {
-  --tone: var(--text);
-  background: var(--raised-2);
-  border: 1px solid var(--hair-2);
-  border-radius: var(--r-m);
-  padding: 14px 16px 14px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  box-shadow: inset 3px 0 0 var(--tone);
-  animation: slide-in var(--dur) var(--ease);
-}
-.confirm[data-tone="danger"] {
-  --tone: var(--danger);
-}
-.confirm[data-tone="green"] {
-  --tone: var(--leaf);
-}
-.confirm-title {
-  font: 500 17px/1.3 var(--f-display);
-  letter-spacing: -0.01em;
-  margin: 0;
-}
-:lang(hi) .confirm-title {
-  font-weight: 600;
-  line-height: 1.45;
 }
 
 /* ---------- Motion ----------
@@ -1426,5 +1164,26 @@ input[type="checkbox"] {
   }
   .header-actions .btn-small {
     padding: 0 var(--space-3);
+  }
+}
+
+/* Phones: every control is at least 44 px tall. */
+@media (max-width: 719px), (pointer: coarse) {
+  .btn-small,
+  .seg button {
+    min-height: 44px;
+  }
+  .theme-toggle {
+    width: 44px;
+    height: 44px;
+  }
+  .lang-switch {
+    padding: 0;
+  }
+  .lang-switch button {
+    min-height: 44px;
+  }
+  .link-btn {
+    min-height: 44px;
   }
 }

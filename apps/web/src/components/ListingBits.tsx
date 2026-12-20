@@ -4,7 +4,6 @@ import { formatDuration, formatTime } from "../i18n/format";
 import { useNow } from "../hooks/useNow";
 import { Icon } from "./Icon";
 import { pickupState } from "../lib/pickup";
-import "../styles/parts/listing.css";
 
 export function StatusChip({ status }: { status: ListingStatus }) {
   const { t } = useI18n();

@@ -6,8 +6,34 @@ import { Icon, type IconName } from "../components/Icon";
 import { useQuery } from "../hooks/useQuery";
 import { useI18n, type MessageKey } from "../i18n";
 import { formatDay, formatNumber } from "../i18n/format";
-import { CityStill } from "../components/city/CityStill";
 import "../styles/screens/impact.css";
+
+const WAIT = [[118, 64], [302, 44], [62, 116], [356, 166]] as const;
+const SHELTER = [[264, 98], [178, 182]] as const;
+
+/** A still corner of the home page's neighbourhood: blocks, the river, food waiting (saffron), shelters (steel) and
+ * one delivery route (leaf). Decoration only, and nothing moves. */
+function MapCorner() {
+  return (
+    <svg viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <path className="im-river" d="M-10 150C70 120 140 186 230 158S380 120 430 142" />
+      <path className="im-route" d="M118 64Q190 34 264 98" />
+      {WAIT.map(([x, y]) => (
+        <g key={x} className="im-dot im-wait">
+          <circle cx={x} cy={y} r={4.5} />
+          <circle cx={x} cy={y} r={10} />
+        </g>
+      ))}
+      {SHELTER.map(([x, y]) => (
+        <g key={x} className="im-dot im-shelter">
+          <circle cx={x} cy={y} r={4.5} />
+          <circle cx={x} cy={y} r={10} />
+        </g>
+      ))}
+      <circle className="im-you" cx={200} cy={86} r={6} />
+    </svg>
+  );
+}
 
 function DailyChart({ days }: { days: ImpactData["last30Days"] }) {
   const { t, lang } = useI18n();
@@ -112,7 +138,7 @@ export default function Impact() {
           <p>{t("impact.lead")}</p>
         </div>
         <figure className="impact-map" aria-hidden="true">
-          <CityStill />
+          <MapCorner />
         </figure>
       </div>
       <ul className="tile-grid" data-reveal="stagger">

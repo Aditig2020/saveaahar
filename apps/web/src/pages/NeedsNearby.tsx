@@ -9,6 +9,7 @@ import { RADII, useSearchCenter } from "../hooks/useSearchCenter";
 import { useQuery } from "../hooks/useQuery";
 import { useI18n } from "../i18n";
 import { directionsUrl } from "../lib/geo";
+import "../styles/screens/needs.css";
 
 /** Open requests from NGOs and shelters nearby, so volunteers know where food is needed. */
 export default function NeedsNearby() {

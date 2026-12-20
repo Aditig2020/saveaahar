@@ -5,7 +5,6 @@ import { useI18n } from "../i18n";
 import { errorMessage } from "../lib/errors";
 import { PhotoError, preparePhoto } from "../lib/image";
 import { Icon } from "./Icon";
-import "../styles/parts/photos.css";
 
 /** Optional photos: checked, shrunk in the browser, then uploaded one by one. */
 export function PhotoPicker({

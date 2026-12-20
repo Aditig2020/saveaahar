@@ -1,0 +1,29 @@
+/* Inline confirm: opens in place, with a rule in the tone of what it confirms. */
+.confirm {
+  --tone: var(--text);
+  background: var(--raised-2);
+  border: 1px solid var(--hair-2);
+  border-radius: var(--r-m);
+  padding: 14px 16px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 3px 0 0 var(--tone);
+  animation: slide-in var(--dur) var(--ease);
+}
+.confirm[data-tone="danger"] {
+  --tone: var(--danger);
+}
+.confirm[data-tone="green"] {
+  --tone: var(--leaf);
+}
+.confirm-title {
+  font: 500 17px/1.3 var(--f-display);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+:lang(hi) .confirm-title {
+  font-weight: 600;
+  line-height: 1.45;
+}
+

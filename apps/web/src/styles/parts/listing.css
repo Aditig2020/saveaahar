@@ -1,18 +1,13 @@
 /*
- * Listing and request cards, built like the home page's "Food near me" rows: the dish, who and how much, then a mono
- * line with the pickup time and distance, and a thin bar for the time left.
+ * Listing cards, built like the home page's "Food near me" rows: the dish, who and how much, then a mono line with
+ * the pickup time and distance, and a thin bar for the time left.
  */
 .listing-card {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 88px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
   padding: 18px 18px 18px 20px;
-}
-@media (min-width: 420px) {
-  .listing-card {
-    grid-template-columns: 88px minmax(0, 1fr);
-  }
 }
 /* No photo: the card reads as a row, like the home page list. */
 .listing-card:has(> .food-photo-empty) {
@@ -40,7 +35,7 @@
   color: var(--status-wait-ink);
   border: 1px solid var(--hair);
   background:
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--status-wait) 16%, transparent) 0 9%, transparent 26%),
+    radial-gradient(circle, color-mix(in srgb, var(--status-wait) 16%, transparent) 0 9%, transparent 26%),
     repeating-linear-gradient(0deg, transparent 0 39px, var(--hair) 39px 40px),
     repeating-linear-gradient(90deg, transparent 0 39px, var(--hair) 39px 40px),
     var(--raised);
@@ -56,15 +51,6 @@
   border: 1px solid color-mix(in srgb, var(--status-wait) 50%, transparent);
   box-shadow: 0 0 0 10px color-mix(in srgb, var(--status-wait) 8%, transparent);
 }
-.food-photo-empty:not(.food-photo-large) .icon {
-  padding: 8px;
-  box-shadow: none;
-}
-.food-photo-empty.cat-raw,
-.food-photo-empty.cat-fruits {
-  color: var(--leaf-ink);
-}
-
 .listing-body {
   display: flex;
   flex-direction: column;
@@ -84,25 +70,16 @@
 .listing-top > .foodmark,
 .listing-top > .chip {
   margin-top: 3px;
-  flex: none;
 }
 .listing-title {
   font: 500 17px/1.35 var(--f-body);
-  letter-spacing: 0;
   margin: 0;
   overflow-wrap: anywhere;
-}
-:lang(hi) .listing-title {
-  font-weight: 600;
-  line-height: 1.5;
 }
 .listing-title a {
   color: var(--text);
   text-decoration: none;
-  background-image: linear-gradient(var(--leaf), var(--leaf));
-  background-size: 0 1px;
-  background-position: 0 100%;
-  background-repeat: no-repeat;
+  background: linear-gradient(var(--leaf), var(--leaf)) 0 100% / 0 1px no-repeat;
   transition: background-size 0.45s var(--e-out);
 }
 .listing-title a:hover,
@@ -121,26 +98,17 @@
 .listing-meta .dot {
   color: var(--text-muted);
 }
-.listing-meta .num {
-  font-size: 13px;
-}
 /* The mono foot: pickup time on the left, distance on the right. */
 .listing-foot {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
   gap: 4px 12px;
   margin: 4px 0 0;
   font: 400 11px/1.5 var(--f-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
-}
-:lang(hi) .listing-foot {
-  font: 400 12.5px/1.5 var(--f-body);
-  text-transform: none;
-  letter-spacing: 0;
 }
 .distance {
   display: inline-flex;
@@ -149,70 +117,62 @@
   color: var(--text-2);
   white-space: nowrap;
 }
-.listing-card:hover .distance,
-.listing-card:focus-within .distance {
+.listing-card:hover .distance {
   color: var(--leaf-ink);
 }
 .listing-actions {
   margin-top: 12px;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 10px;
-}
-.listing-actions > .btn-row,
-.listing-actions > .btn {
-  align-self: flex-start;
 }
 .listing-actions > p {
   margin: 0;
 }
 
-/* Pickup countdown. On cards it is part of the mono foot; on its own it is a mono line. */
+/* Pickup countdown: a mono line; on cards part of the mono foot. */
 .countdown {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0;
-  flex-wrap: wrap;
   font: 500 11.5px/1.5 var(--f-mono);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-2);
-}
-:lang(hi) .countdown {
-  font: 500 13px/1.5 var(--f-body);
-  text-transform: none;
-  letter-spacing: 0;
 }
 .countdown .icon {
   width: 14px;
   height: 14px;
 }
 .listing-foot .countdown {
-  font-size: inherit;
-  font-weight: 400;
+  font: inherit;
   letter-spacing: inherit;
 }
-.countdown-open {
-  color: var(--text-2);
-}
 .countdown-soon,
-.countdown-over {
+.countdown-over,
+.countdown-window {
   color: var(--text-muted);
 }
 .countdown-urgent {
   color: var(--danger);
 }
-.countdown-window {
-  font-weight: 400;
-  color: var(--text-muted);
+:lang(hi) :is(.listing-foot, .countdown) {
+  font: 500 12.5px/1.5 var(--f-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+:lang(hi) .listing-title {
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 /* Time left in the pickup window: saffron while the food waits, red in the last half hour. */
 .pickup-bar {
   display: block;
   height: 2px;
-  border-radius: 2px;
   background: var(--hair);
   overflow: hidden;
 }
@@ -228,54 +188,4 @@
 }
 .pickup-bar-soon > span {
   background: var(--hair-2);
-}
-
-/* ---------- Progress (requests) ---------- */
-.progress-track {
-  height: 4px;
-  background: var(--hair);
-  border-radius: 999px;
-  overflow: hidden;
-}
-.progress-fill {
-  height: 100%;
-  background: var(--leaf);
-  border-radius: inherit;
-  transition: width var(--dur-slow) var(--ease);
-}
-
-/* ---------- Request cards: a shelter or NGO's need, marked in steel ---------- */
-.request-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 18px 18px 18px 20px;
-}
-.request-card > p {
-  margin: 0;
-}
-.request-card .listing-title {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-.request-card .listing-title::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--steel);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--steel) 70%, transparent);
-  transform: translateY(-2px);
-}
-.request-card .small {
-  font-size: 14px;
-}
-.request-card .small.muted {
-  color: var(--text-2);
-}
-.request-card .small .icon {
-  vertical-align: -2px;
-  color: var(--text-muted);
 }

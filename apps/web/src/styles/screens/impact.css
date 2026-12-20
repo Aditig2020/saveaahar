@@ -1,6 +1,6 @@
 /*
  * Impact: the home page's live counters as a ruled table of figures, the daily chart in leaf, meals by city on thin
- * rails. The one light touch is a still plan drawing of the neighbourhood beside the title (static, no motion).
+ * rails. The one light touch is a still corner of the neighbourhood map beside the title (static, no motion).
  */
 .impact-head {
   position: relative;
@@ -28,7 +28,11 @@
   overflow: hidden;
   border-radius: var(--r-l);
   border: 1px solid var(--hair);
-  background: var(--raised);
+  /* Blocks between streets, like the home page's plan drawing. */
+  background:
+    repeating-linear-gradient(90deg, var(--raised) 0 9px, transparent 9px 46px),
+    repeating-linear-gradient(0deg, var(--raised) 0 9px, transparent 9px 38px),
+    color-mix(in srgb, var(--text-2) 13%, var(--raised));
   order: -1;
 }
 @media (min-width: 820px) {
@@ -46,38 +50,33 @@
   width: 100%;
   height: 100%;
 }
-.impact-map .cs-river {
+.im-river {
   fill: none;
-  stroke: color-mix(in srgb, var(--steel) 16%, var(--raised));
+  stroke: color-mix(in srgb, var(--steel) 22%, var(--raised));
+  stroke-width: 22;
 }
-.impact-map .cs-blocks rect {
-  fill: var(--text-2);
-}
-.impact-map .cs-dot circle:first-child {
-  fill: currentColor;
-}
-.impact-map .cs-halo {
-  fill: none;
-  stroke: currentColor;
-  stroke-opacity: 0.4;
-}
-.impact-map .cs-wait {
-  color: var(--status-wait);
-}
-.impact-map .cs-shelter {
-  color: var(--steel);
-}
-.impact-map .cs-leaf {
-  color: var(--leaf);
-}
-.impact-map .cs-arc {
+.im-route {
   fill: none;
   stroke: var(--leaf);
   stroke-width: 2;
   stroke-dasharray: 6 5;
 }
-.impact-map .cs-you {
+.im-dot {
+  color: var(--status-wait);
+}
+.im-shelter {
+  color: var(--steel);
+}
+.im-dot circle {
+  fill: currentColor;
+}
+.im-dot circle + circle {
   fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.4;
+}
+.im-you {
+  fill: var(--raised);
   stroke: var(--leaf);
   stroke-width: 2;
 }
