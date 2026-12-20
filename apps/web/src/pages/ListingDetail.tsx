@@ -8,7 +8,7 @@ import { Field } from "../components/Field";
 import { Icon } from "../components/Icon";
 import { InlineConfirm } from "../components/InlineConfirm";
 import { FoodPhoto } from "../components/ListingCard";
-import { FoodTypeMark, PickupCountdown, StatusChip, VerifiedBadge } from "../components/ListingBits";
+import { FoodTypeMark, PickupBar, PickupCountdown, StatusChip, VerifiedBadge } from "../components/ListingBits";
 import { MapView } from "../components/Maps";
 import { PhotoPicker } from "../components/PhotoPicker";
 import { Timeline } from "../components/Timeline";
@@ -20,6 +20,7 @@ import { allergenLabel } from "../lib/allergens";
 import { errorMessage, statusOf } from "../lib/errors";
 import { directionsUrl } from "../lib/geo";
 import { fieldErrors } from "../lib/validation";
+import "../styles/screens/detail.css";
 
 function DeliverForm({ listing, onDone }: { listing: Listing; onDone: (l: Listing) => void }) {
   const api = useApi();
@@ -191,7 +192,12 @@ export default function ListingDetail() {
             <span>{t(`category.${listing.category}`)}</span>
           </p>
           {listing.description && <p>{listing.description}</p>}
-          {listing.status === "available" && <PickupCountdown listing={listing} />}
+          {listing.status === "available" && (
+            <div className="detail-countdown">
+              <PickupCountdown listing={listing} />
+              <PickupBar listing={listing} />
+            </div>
+          )}
 
           <Timeline listing={listing} />
 
@@ -325,10 +331,11 @@ export default function ListingDetail() {
               {t("listing.from")}: <strong>{donorName}</strong> <VerifiedBadge verified={listing.donor.verified} />
             </p>
             <p className="small muted">
-              {t("post.pickupFrom")}: {formatDateTime(listing.pickupFrom, lang)} · {t("post.pickupUntil")}: {formatDateTime(listing.pickupUntil, lang)}
+              {t("post.pickupFrom")}: <span className="num">{formatDateTime(listing.pickupFrom, lang)}</span> · {t("post.pickupUntil")}:{" "}
+              <span className="num">{formatDateTime(listing.pickupUntil, lang)}</span>
             </p>
             <p className="small muted">
-              {t("post.bestBefore")}: {formatDateTime(listing.bestBefore, lang)}
+              {t("post.bestBefore")}: <span className="num">{formatDateTime(listing.bestBefore, lang)}</span>
             </p>
             {showMap ? (
               <MapView center={listing.location} markers={[{ id: listing.id, lat: listing.location.lat, lng: listing.location.lng, kind: "food", title: listing.title }]} label={t("listing.mapLabel")} />
@@ -342,7 +349,7 @@ export default function ListingDetail() {
           <div className="card stack-sm">
             <h2 className="section-title">{t("safety.summary")}</h2>
             <p className="small">
-              {t("safety.preparedAt")}: {formatDateTime(listing.safety.preparedAt, lang)}
+              {t("safety.preparedAt")}: <span className="num">{formatDateTime(listing.safety.preparedAt, lang)}</span>
             </p>
             <ul className="safety-list">
               {(["keptCovered", "keptAtSafeTemp", "noSpoilage", "hygienicContainers"] as const).map((c) => (

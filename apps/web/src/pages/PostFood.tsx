@@ -16,6 +16,7 @@ import { DEFAULT_CENTER } from "../lib/geo";
 import { apiFieldErrors, fieldErrors } from "../lib/validation";
 
 import { ALLERGEN_KEYS as ALLERGENS } from "../lib/allergens";
+import "../styles/screens/post.css";
 const CHECKS = ["keptCovered", "keptAtSafeTemp", "noSpoilage", "hygienicContainers"] as const;
 type CheckKey = (typeof CHECKS)[number];
 
