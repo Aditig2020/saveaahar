@@ -87,11 +87,26 @@ imagePullSecrets:
 {{- end }}
 {{- end -}}
 
-{{- define "saveaahar.notifyEnv" -}}
+{{/* Mail settings. The API sends sign-up and password-reset codes; the worker sends email notifications
+     only when config.emailNotifications is true, so a small free mail plan isn't used up by alerts. */}}
+{{- define "saveaahar.mailEnv" -}}
 - name: SMTP_FROM
   value: {{ .Values.config.smtpFrom | quote }}
 {{- with .Values.secrets.notificationsSecret }}
-{{- range $env, $key := dict "SMTP_URL" "smtp-url" "TELEGRAM_BOT_TOKEN" "telegram-bot-token" "VAPID_PUBLIC_KEY" "vapid-public-key" "VAPID_PRIVATE_KEY" "vapid-private-key" }}
+{{- range $env, $key := dict "SMTP_URL" "smtp-url" "SMTP_HOST" "smtp-host" "SMTP_PORT" "smtp-port" "SMTP_USER" "smtp-user" "SMTP_PASSWORD" "smtp-password" "SMTP_SENDER" "smtp-from" }}
+- name: {{ $env }}
+  valueFrom:
+    secretKeyRef: { name: {{ $.Values.secrets.notificationsSecret }}, key: {{ $key }}, optional: true }
+{{- end }}
+{{- end }}
+{{- end -}}
+
+{{- define "saveaahar.notifyEnv" -}}
+{{- if .Values.config.emailNotifications }}
+{{ include "saveaahar.mailEnv" . }}
+{{- end }}
+{{- with .Values.secrets.notificationsSecret }}
+{{- range $env, $key := dict "TELEGRAM_BOT_TOKEN" "telegram-bot-token" "VAPID_PUBLIC_KEY" "vapid-public-key" "VAPID_PRIVATE_KEY" "vapid-private-key" }}
 - name: {{ $env }}
   valueFrom:
     secretKeyRef: { name: {{ $.Values.secrets.notificationsSecret }}, key: {{ $key }}, optional: true }

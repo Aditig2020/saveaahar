@@ -9,6 +9,7 @@ const KNOWN: Record<string, MessageKey> = {
   "Food must stay good until pickup ends": "v.bestBefore",
   "Cooked food needs every safety check ticked": "safety.cookedNeedsAll",
   "FSSAI numbers have 14 digits": "v.fssai",
+  "Enter the 6-digit code": "v.code",
 };
 
 type Issue = z.core.$ZodIssue;

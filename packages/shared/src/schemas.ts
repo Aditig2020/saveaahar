@@ -55,6 +55,25 @@ export const LoginInput = z.object({
 });
 export type LoginInput = z.infer<typeof LoginInput>;
 
+/** A 6-digit code from an email. Spaces and dashes people type are ignored. */
+export const EmailCode = z
+  .string()
+  .transform((c) => c.replace(/[\s-]/g, ""))
+  .pipe(z.string().regex(/^\d{6}$/, "Enter the 6-digit code"));
+
+export const VerifyEmailInput = z.object({ code: EmailCode });
+export type VerifyEmailInput = z.input<typeof VerifyEmailInput>;
+
+export const ForgotPasswordInput = z.object({ email: z.email().max(200).transform((e) => e.toLowerCase()) });
+export type ForgotPasswordInput = z.input<typeof ForgotPasswordInput>;
+
+export const ResetPasswordInput = z.object({
+  email: z.email().max(200).transform((e) => e.toLowerCase()),
+  code: EmailCode,
+  password: z.string().min(8, "Use at least 8 characters").max(200),
+});
+export type ResetPasswordInput = z.input<typeof ResetPasswordInput>;
+
 export const User = z.object({
   id: z.string(),
   name: z.string(),
@@ -65,6 +84,8 @@ export const User = z.object({
   orgName: z.string().nullable(),
   donorKind: z.enum(DONOR_KINDS).nullable(),
   verified: z.boolean(),
+  /** True once the user has typed the code we emailed them (accounts made before email codes count as confirmed). */
+  emailVerified: z.boolean().optional(),
   /** Where the user's verification request stands. The API always sends it. */
   verificationStatus: z.enum(["none", "pending", "approved", "rejected"]).optional(),
   lang: z.enum(LANGS),
@@ -86,7 +107,12 @@ export const UpdateMeInput = z.object({
 });
 export type UpdateMeInput = z.infer<typeof UpdateMeInput>;
 
-export const AuthResponse = z.object({ user: User, token: z.string() });
+export const AuthResponse = z.object({
+  user: User,
+  token: z.string(),
+  /** True when this server emails sign-up codes, so an account must confirm its email before posting or claiming. */
+  emailVerificationRequired: z.boolean().optional(),
+});
 export type AuthResponse = z.infer<typeof AuthResponse>;
 
 // ---------- Surplus food listings ----------

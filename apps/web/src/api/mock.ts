@@ -3,12 +3,15 @@ import {
   CreateListingInput,
   CreateRequestInput,
   DeliverInput,
+  ForgotPasswordInput,
   LoginInput,
   NearbyQuery,
   NoteInput,
+  ResetPasswordInput,
   SignupInput,
   UpdateMeInput,
   VerificationInput,
+  VerifyEmailInput,
   type FoodRequest,
   type Impact,
   type Listing,
@@ -83,6 +86,11 @@ export interface MockClientOptions {
   latencyMs?: number;
   /** Remember who is signed in across reloads (browser mock mode). */
   persistSession?: boolean;
+  /**
+   * Act like a server with email set up: new accounts must enter this code before they can post or
+   * claim, and forgot password accepts it. Without it the mock acts like a server with no email.
+   */
+  emailCode?: string;
 }
 
 export type MockClient = SaveAaharClient & { mock: { store: MockStore; userId: () => string | null } };
@@ -117,6 +125,10 @@ export function createMockClient(opts: MockClientOptions = {}): MockClient {
     sessionUserId = localStorage.getItem(SESSION_KEY);
   }
   const S = () => store.state;
+  const emailRequired = opts.emailCode !== undefined;
+  const needEmail = () => {
+    if (!emailRequired) fail(503, "email_unavailable", "Email is not set up on this server");
+  };
   const nowIso = () => new Date(store.now()).toISOString();
 
   function setSession(id: string | null) {
@@ -153,7 +165,7 @@ export function createMockClient(opts: MockClientOptions = {}): MockClient {
   const publicUser = (u: MockUser): User => {
     const { password: _password, ...rest } = u;
     const latest = S().verifications.find((v) => v.user.id === u.id);
-    return { ...rest, verificationStatus: u.verified ? "approved" : (latest?.status ?? "none") };
+    return { ...rest, emailVerified: u.emailVerified ?? true, verificationStatus: u.verified ? "approved" : (latest?.status ?? "none") };
   };
 
   function current(): MockUser {
@@ -219,6 +231,7 @@ export function createMockClient(opts: MockClientOptions = {}): MockClient {
             orgName: data.orgName ?? null,
             donorKind: data.role === "donor" ? (data.donorKind ?? "other") : null,
             verified: false,
+            emailVerified: false,
             lang: data.lang,
             homeLat: null,
             homeLng: null,
@@ -228,7 +241,7 @@ export function createMockClient(opts: MockClientOptions = {}): MockClient {
           };
           S().users.push(user);
           setSession(user.id);
-          return { user: publicUser(user), token: `mock-${user.id}` };
+          return { user: publicUser(user), token: `mock-${user.id}`, emailVerificationRequired: emailRequired };
         }),
       login: (input) =>
         run(() => {
@@ -236,16 +249,46 @@ export function createMockClient(opts: MockClientOptions = {}): MockClient {
           const u = S().users.find((x) => x.email === data.email);
           if (!u || u.password !== data.password) fail(401, "invalid_credentials", "Email or password is wrong");
           setSession(u.id);
-          return { user: publicUser(u), token: `mock-${u.id}` };
+          return { user: publicUser(u), token: `mock-${u.id}`, emailVerificationRequired: emailRequired };
         }),
       logout: () =>
         run(() => {
           setSession(null);
           return undefined;
         }),
+      sendEmailCode: () =>
+        run(() => {
+          current();
+          needEmail();
+          return undefined;
+        }),
+      verifyEmail: (input) =>
+        run(() => {
+          const u = current();
+          const { code } = parse(VerifyEmailInput, input);
+          if (u.emailVerified === false && code !== opts.emailCode) fail(400, "invalid_code", "That code is wrong or has expired. Ask for a new one.");
+          u.emailVerified = true;
+          return { user: publicUser(u) };
+        }),
+      forgotPassword: (input) =>
+        run(() => {
+          parse(ForgotPasswordInput, input);
+          needEmail();
+          return undefined;
+        }),
+      resetPassword: (input) =>
+        run(() => {
+          const data = parse(ResetPasswordInput, input);
+          const u = S().users.find((x) => x.email === data.email);
+          if (!u || !emailRequired || data.code !== opts.emailCode) fail(400, "invalid_code", "That code is wrong or has expired. Ask for a new one.");
+          u.password = data.password;
+          u.emailVerified = true;
+          setSession(u.id);
+          return { user: publicUser(u), token: `mock-${u.id}`, emailVerificationRequired: emailRequired };
+        }),
     },
     me: {
-      get: () => run(() => ({ user: publicUser(current()) })),
+      get: () => run(() => ({ user: publicUser(current()), emailVerificationRequired: emailRequired })),
       update: (input) =>
         run(() => {
           const u = current();

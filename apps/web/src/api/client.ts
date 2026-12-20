@@ -8,7 +8,9 @@ export const API_ORIGIN = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "
 /** The client the app uses. Everything goes through the shared typed client (or its mock twin). */
 export function createAppClient(): SaveAaharClient {
   if (IS_MOCK) {
-    return createMockClient({ store: createMockStore({ persist: true }), latencyMs: 250, persistSession: true });
+    // VITE_MOCK_EMAIL_CODE=123456 makes the mock act like a server with email codes switched on.
+    const emailCode = import.meta.env.VITE_MOCK_EMAIL_CODE || undefined;
+    return createMockClient({ store: createMockStore({ persist: true }), latencyMs: 250, persistSession: true, emailCode });
   }
   return createClient({ baseUrl: API_ORIGIN });
 }

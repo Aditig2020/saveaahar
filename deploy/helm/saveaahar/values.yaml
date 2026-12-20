@@ -10,8 +10,10 @@ image:
 # locally the bootstrap script creates it, in production it comes from a SealedSecret.
 secrets:
   existingSecret: saveaahar-secrets
-  # Optional Secret for outside notifications. Any of: smtp-url, telegram-bot-token,
-  # vapid-public-key, vapid-private-key. Missing keys just turn that channel off.
+  # Optional Secret for outside notifications. Any of: smtp-url (or smtp-host, smtp-port,
+  # smtp-user, smtp-password), smtp-from, telegram-bot-token, vapid-public-key,
+  # vapid-private-key. Missing keys just turn that channel off. With mail set up, new
+  # accounts must confirm their email with a 6-digit code, and forgot password works.
   notificationsSecret: ""
 
 config:
@@ -21,6 +23,9 @@ config:
   rateLimitMax: 300
   claimTimeoutMinutes: 90
   smtpFrom: "SaveAahar <no-reply@saveaahar.local>"
+  # Also email notifications (new food nearby, claims...) from the worker. Off by default so a
+  # small free mail plan is kept for sign-up and password-reset codes.
+  emailNotifications: false
   # DEMO ONLY. Make the new version fail a share of API calls or answer slowly, to show
   # the canary analysis rolling it back and the AI incident assistant explaining why.
   faults:

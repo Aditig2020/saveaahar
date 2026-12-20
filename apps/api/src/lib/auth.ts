@@ -7,6 +7,8 @@ import { fail } from "./errors.js";
 export interface SessionUser {
   id: string;
   role: Role;
+  /** Set on request sessions (read from the database); not part of the JWT. */
+  emailVerified?: boolean;
 }
 
 const BCRYPT_ROUNDS = 12;

@@ -5,6 +5,7 @@ import type { FastifyInstance, LightMyRequestResponse } from "fastify";
 import { afterAll, beforeAll, beforeEach } from "vitest";
 import { buildApp } from "../src/app.js";
 import { loadConfig, type Config } from "../src/config.js";
+import type { Mailer } from "../src/lib/mailer.js";
 import { createPool, type Pool } from "../src/db/pool.js";
 import { seedDemo, type SeedResult } from "../src/db/seed.js";
 
@@ -25,7 +26,7 @@ export function testConfig(overrides: Record<string, string> = {}): Config {
 
 export async function resetDb(pool: Pool) {
   await pool.query(
-    "TRUNCATE users, listings, listing_events, requests, verifications, notifications, outbox, impact_history RESTART IDENTITY CASCADE",
+    "TRUNCATE users, email_codes, listings, listing_events, requests, verifications, notifications, outbox, impact_history RESTART IDENTITY CASCADE",
   );
 }
 
@@ -37,12 +38,12 @@ export interface Ctx {
 }
 
 /** Fresh app + pool per test file; database truncated and (optionally) re-seeded before each test. */
-export function useApp(opts: { seed?: boolean; config?: Record<string, string> } = {}): Ctx {
+export function useApp(opts: { seed?: boolean; config?: Record<string, string>; mailer?: Mailer | null } = {}): Ctx {
   const ctx = {} as Ctx;
   beforeAll(async () => {
     ctx.config = testConfig(opts.config);
     ctx.pool = createPool({ connectionString: DB_URL, max: 25 });
-    ctx.app = await buildApp({ config: ctx.config, pool: ctx.pool, logger: false });
+    ctx.app = await buildApp({ config: ctx.config, pool: ctx.pool, logger: false, mailer: opts.mailer ?? null });
     await ctx.app.ready();
   });
   beforeEach(async () => {

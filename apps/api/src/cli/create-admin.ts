@@ -26,9 +26,10 @@ await runCli(async () => {
       throw new Error(`${email} already belongs to a ${existing.rows[0].role} account; refusing to turn it into an admin`);
     }
     await pool.query(
-      `INSERT INTO users (name, email, password_hash, role, city, verified)
-       VALUES ($1, $2, $3, 'admin', $4, true)
-       ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, password_hash = EXCLUDED.password_hash, updated_at = now()`,
+      `INSERT INTO users (name, email, password_hash, role, city, verified, email_verified_at)
+       VALUES ($1, $2, $3, 'admin', $4, true, now())
+       ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, password_hash = EXCLUDED.password_hash,
+         email_verified_at = COALESCE(users.email_verified_at, now()), updated_at = now()`,
       [name, email, hash, values.city],
     );
     console.log(existing.rows[0] ? `updated admin ${email}` : `created admin ${email}`);

@@ -33,6 +33,32 @@
 .auth .center a {
   font-weight: 500;
 }
+.auth-forgot {
+  margin: -6px 0 0;
+  text-align: right;
+}
+/* A button that reads as a text link (resend a code, use another email). */
+.btn-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--leaf);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: var(--cursor-hot, pointer);
+}
+.btn-link:hover {
+  text-decoration-thickness: 2px;
+}
+.code-input {
+  font-size: 1.5rem;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
 
 .role-cards {
   border: 0;

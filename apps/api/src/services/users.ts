@@ -21,6 +21,7 @@ export interface UserRow {
   home_lat: number | null;
   home_lng: number | null;
   notify_radius_km: number;
+  email_verified_at: Date | null;
   created_at: Date;
   latest_verification: "pending" | "approved" | "rejected" | null;
 }
@@ -37,6 +38,7 @@ export function toUser(row: UserRow): User {
     orgName: row.org_name,
     donorKind: row.donor_kind,
     verified: row.verified,
+    emailVerified: row.email_verified_at !== null,
     verificationStatus: row.verified ? "approved" : (row.latest_verification ?? "none"),
     lang: row.lang,
     homeLat: row.home_lat,

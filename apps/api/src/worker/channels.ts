@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import * as webpush from "web-push";
 import type { Config } from "../config.js";
+import { fromAddress, smtpTransport } from "../lib/mailer.js";
 
 /** One message for one person on one external channel. */
 export interface OutboundMessage {
@@ -29,8 +30,8 @@ export type Channels = Partial<Record<ChannelDriver["name"], ChannelDriver>>;
 class EmailChannel implements ChannelDriver {
   readonly name = "email" as const;
   private readonly transport: ReturnType<typeof nodemailer.createTransport>;
-  constructor(smtpUrl: string, private readonly from: string) {
-    this.transport = nodemailer.createTransport(smtpUrl);
+  constructor(options: Parameters<typeof nodemailer.createTransport>[0], private readonly from: string) {
+    this.transport = nodemailer.createTransport(options);
   }
   async send(msg: OutboundMessage): Promise<SendResult> {
     await this.transport.sendMail({
@@ -87,7 +88,8 @@ class WebPushChannel implements ChannelDriver {
 /** Only channels whose settings are present are created. With none, every outbox row is marked skipped. */
 export function createChannels(config: Config): Channels {
   const channels: Channels = {};
-  if (config.SMTP_URL) channels.email = new EmailChannel(config.SMTP_URL, config.SMTP_FROM);
+  const smtp = smtpTransport(config);
+  if (smtp) channels.email = new EmailChannel(smtp, fromAddress(config));
   if (config.TELEGRAM_BOT_TOKEN) channels.telegram = new TelegramChannel(config.TELEGRAM_BOT_TOKEN);
   if (config.VAPID_PUBLIC_KEY && config.VAPID_PRIVATE_KEY) {
     channels.webpush = new WebPushChannel(config.VAPID_PUBLIC_KEY, config.VAPID_PRIVATE_KEY, config.VAPID_SUBJECT);
