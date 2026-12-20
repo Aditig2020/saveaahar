@@ -174,3 +174,47 @@ h2[tabindex="-1"]:focus,
     scroll-behavior: auto !important;
   }
 }
+
+/* Cursor: the SaveAahar mark on mouse and trackpad, with a leaf ring over things you can press.
+   Native CSS cursors, so they follow the pointer with no lag. Touch screens keep the default. */
+:root {
+  --cursor: auto;
+  --cursor-hot: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --cursor: url("/cursor.png") 14 14, auto;
+    --cursor-hot: url("/cursor-hot.png") 18 18, pointer;
+  }
+  @supports (cursor: -webkit-image-set(url("/cursor.png") 1x) 14 14, auto) {
+    :root {
+      --cursor: -webkit-image-set(url("/cursor.png") 1x, url("/cursor@2x.png") 2x) 14 14, auto;
+      --cursor-hot: -webkit-image-set(url("/cursor-hot.png") 1x, url("/cursor-hot@2x.png") 2x) 18 18, pointer;
+    }
+  }
+  @supports (cursor: image-set(url("/cursor.png") 1x) 14 14, auto) {
+    :root {
+      --cursor: image-set(url("/cursor.png") 1x, url("/cursor@2x.png") 2x) 14 14, auto;
+      --cursor-hot: image-set(url("/cursor-hot.png") 1x, url("/cursor-hot@2x.png") 2x) 18 18, pointer;
+    }
+  }
+  html {
+    cursor: var(--cursor);
+  }
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="button"], [type="submit"]),
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+  a[href],
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"] {
+    cursor: var(--cursor-hot);
+  }
+}

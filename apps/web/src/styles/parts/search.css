@@ -81,7 +81,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   min-height: 44px;
   font-weight: 500;
 }
@@ -147,7 +147,7 @@
   padding: 0 14px;
   font-weight: 500;
   font-size: 14px;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   color: var(--text-2);
   transition:
     background-color var(--dur) var(--ease),

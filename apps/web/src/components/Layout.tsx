@@ -91,9 +91,18 @@ export function Layout() {
   const home = location.pathname === "/";
   const [scrolled, setScrolled] = useState(false);
 
-  // The home page's header starts clear over the map and gets its backing once the page scrolls.
+  const topMark = useRef<HTMLDivElement>(null);
+
+  // The home page's header starts clear over the map and gets its backing once the page scrolls. A 24px marker at
+  // the top of the page tells us when, so scrolling never reads layout (the smooth scroll fires one event a frame).
   useEffect(() => {
     if (!home) return;
+    const mark = topMark.current;
+    if (mark && typeof IntersectionObserver === "function") {
+      const io = new IntersectionObserver(([e]) => setScrolled(e ? !e.isIntersecting : false));
+      io.observe(mark);
+      return () => io.disconnect();
+    }
     const on = () => setScrolled(window.scrollY > 24);
     on();
     window.addEventListener("scroll", on, { passive: true });
@@ -112,6 +121,7 @@ export function Layout() {
 
   return (
     <div className={user ? "app has-bottom-nav" : "app"} data-route={home ? "home" : undefined}>
+      {home && <div ref={topMark} className="top-mark" aria-hidden="true" />}
       <a className="skip-link" href="#main">
         {t("common.skip")}
       </a>
@@ -176,16 +186,11 @@ export function Layout() {
             </p>
           </div>
           {home && (
-            <>
-              <p className="footer-word" aria-hidden="true">
-                <span className="footer-word-inner">SaveAahar</span>
-              </p>
-              <div className="footer-base mono">
-                <span>© SaveAahar</span>
-                <span className="footer-credits">{t("footer.credits")}</span>
-              </div>
-            </>
+            <p className="footer-word" aria-hidden="true">
+              <span className="footer-word-inner">SaveAahar</span>
+            </p>
           )}
+          <p className="footer-base mono">© 2027 SaveAahar</p>
         </div>
       </footer>
 

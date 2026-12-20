@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { useApi } from "../api/context";
-import { listingKm, storyKm } from "../components/city/cityData";
 import { createControl } from "../components/city/control";
 import { LiveCity, type PinLabel } from "../components/city/LiveCity";
 import { CountUp } from "../components/CountUp";
 import { NearPanel } from "../components/landing/NearPanel";
-import { formatKm, SAMPLE_LISTINGS, todayAt } from "../components/landing/sample";
 import { useLandingMotion } from "../components/landing/useLandingMotion";
+import { useSmoothScroll } from "../components/landing/useSmoothScroll";
 import { Words } from "../components/landing/Words";
 import { useAuth } from "../hooks/useAuth";
 import { useNow } from "../hooks/useNow";
@@ -45,10 +44,10 @@ function Edge({ className = "" }: { className?: string }) {
   );
 }
 
-const STORY: { status: MessageKey; time: [number, number]; donor: [MessageKey, MessageKey]; vol: [MessageKey, MessageKey]; tone: string }[] = [
-  { status: "status.available", time: [19, 42], donor: ["landing.donor1", "landing.donor1b"], vol: ["landing.vol1", "landing.vol1b"], tone: "wait" },
-  { status: "status.claimed", time: [19, 49], donor: ["landing.donor2", "landing.donor2b"], vol: ["landing.vol2", "landing.vol2b"], tone: "leaf" },
-  { status: "status.delivered", time: [20, 31], donor: ["landing.donor3", "landing.donor3b"], vol: ["landing.vol3", "landing.vol3b"], tone: "steel" },
+const STORY: { status: MessageKey; donor: [MessageKey, MessageKey]; vol: [MessageKey, MessageKey]; tone: PinLabel["tone"] }[] = [
+  { status: "status.available", donor: ["landing.donor1", "landing.donor1b"], vol: ["landing.vol1", "landing.vol1b"], tone: "wait" },
+  { status: "status.claimed", donor: ["landing.donor2", "landing.donor2b"], vol: ["landing.vol2", "landing.vol2b"], tone: "leaf" },
+  { status: "status.delivered", donor: ["landing.donor3", "landing.donor3b"], vol: ["landing.vol3", "landing.vol3b"], tone: "steel" },
 ];
 
 function Counters() {
@@ -107,37 +106,18 @@ export function Landing() {
   const rootRef = useRef<HTMLDivElement>(null);
   const veilRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<0 | 1 | 2>(0);
-  const [hover, setHover] = useState(-1);
-  const [pinned, setPinned] = useState(-1);
   const now = useNow(15_000);
+  useSmoothScroll();
   useLandingMotion(rootRef, ctl, veilRef, setStage);
 
-  const lit = hover >= 0 ? hover : pinned;
-  useEffect(() => {
-    // Real listings (signed in) are not on the illustrative map, so only the samples light a pin.
-    ctl.hover = user ? -1 : lit;
-  }, [ctl, lit, user]);
-
-  const plates = t("listing.servings", { n: formatNumber(40, lang) });
-  const storyLabel: PinLabel =
-    stage === 0
-      ? { tone: "wait", text: `${t("landing.sample.story")} · ${plates} · ${t("status.available")}` }
-      : stage === 1
-        ? { tone: "leaf", text: `${t("status.claimed")} · ${t("listing.kmAway", { km: formatKm(storyKm, lang) })}` }
-        : { tone: "steel", text: `${t("status.delivered")} · ${plates}` };
-  const hoverSample = SAMPLE_LISTINGS[Math.max(0, lit)]!;
-  const hoverLabel: PinLabel = {
-    tone: "wait",
-    text: `${t(hoverSample.dish)} · ${t("listing.kmAway", { km: formatKm(listingKm[Math.max(0, lit)]!, lang) })}`,
-  };
+  // The map is an illustration: its followed donation is labelled with the step only, never with made-up food or times.
+  const step = STORY[stage]!;
+  const storyLabel: PinLabel = { tone: step.tone, text: `0${stage + 1} · ${t(step.status)}` };
   const marquee = (["status.available", "status.claimed", "status.picked_up", "status.delivered"] as const).flatMap((k) => [translate("en", k), translate("hi", k)]);
 
   return (
     <div className="landing" ref={rootRef}>
-      <LiveCity ctl={ctl} veilRef={veilRef} storyLabel={storyLabel} hoverLabel={hoverLabel} />
-      <div className="lp-cursor" aria-hidden="true">
-        <span className="lp-cursor-ring" />
-      </div>
+      <LiveCity ctl={ctl} veilRef={veilRef} storyLabel={storyLabel} />
 
       {/* ---------------- hero ---------------- */}
       <section className="lp-hero" aria-labelledby="hero-title">
@@ -170,7 +150,7 @@ export function Landing() {
 
         <div className="lp-map-window" aria-hidden="true" />
 
-        <NearPanel hover={hover} pinned={pinned} onHover={setHover} onPin={setPinned} />
+        <NearPanel />
 
         <div className="lp-hud mono">
           <ul className="lp-legend">
@@ -259,7 +239,6 @@ export function Landing() {
                   <div className="lp-step-head mono">
                     <span className="lp-step-num">0{i + 1}</span>
                     <span className="lp-step-status">{t(s.status)}</span>
-                    <span className="lp-step-time">{formatTime(todayAt(s.time), lang)}</span>
                   </div>
                   <div className="lp-step-body">
                     <div className="lp-step-pair">
@@ -278,7 +257,6 @@ export function Landing() {
                 </li>
               ))}
             </ol>
-            <p className="lp-rail-note mono">{t("landing.railNote")}</p>
           </div>
           <div className="lp-meter mono" aria-hidden="true">
             <span className="lp-meter-fill" />

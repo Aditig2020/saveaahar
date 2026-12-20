@@ -55,7 +55,7 @@
   border: 1px solid var(--field-line);
   border-radius: var(--r-l);
   padding: 16px 18px;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   transition:
     border-color var(--dur) var(--ease),
     background-color var(--dur) var(--ease),

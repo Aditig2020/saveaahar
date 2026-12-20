@@ -1,31 +1,29 @@
 import { screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { en } from "../i18n/en";
 import { mockClient, renderApp, signedInAs } from "./utils";
 
 describe("home page", () => {
-  it("shows sample pickups to signed-out visitors, labelled as sample, without calling protected endpoints", async () => {
+  it("shows signed-out visitors no listings, only the ways in, without calling protected endpoints", async () => {
     const client = mockClient();
     const nearby = vi.spyOn(client.listings, "nearby");
     renderApp(client, "/");
     const panel = await screen.findByRole("complementary", { name: "Food near me" });
-    expect(within(panel).getByText("Sample")).toBeInTheDocument();
-    const cards = within(panel).getAllByRole("button");
-    expect(cards).toHaveLength(4);
-    expect(cards[0]).toHaveTextContent("Dal, rice and jeera aloo");
-    expect(cards[0]).toHaveAttribute("aria-pressed", "false");
+    // No sample or invented listings: no cards, no "Sample" label.
+    expect(within(panel).queryByText("Sample")).not.toBeInTheDocument();
+    expect(within(panel).queryAllByRole("button")).toHaveLength(0);
+    expect(within(panel).queryAllByRole("listitem")).toHaveLength(0);
+    expect(within(panel).queryByRole("link", { name: /plates/ })).not.toBeInTheDocument();
+    expect(within(panel).getByText(en["landing.near.lead"])).toBeInTheDocument();
+    expect(within(panel).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/signin");
+    expect(within(panel).getByRole("link", { name: "Join as a volunteer or NGO" })).toHaveAttribute("href", "/signup");
     expect(nearby).not.toHaveBeenCalled();
 
-    // Picking a sample keeps it lit (pressed); picking it again lets it go.
-    const user = userEvent.setup();
-    await user.click(cards[1]!);
-    expect(cards[1]).toHaveAttribute("aria-pressed", "true");
-    await user.click(cards[1]!);
-    expect(cards[1]).toHaveAttribute("aria-pressed", "false");
-
-    // Map legend and the illustrative note are readable text.
-    expect(screen.getByText("Illustrative neighbourhood · sample data")).toBeInTheDocument();
+    // Map legend and the illustration note are readable text, with no claim of sample data.
+    expect(screen.getByText("Illustrative map")).toBeInTheDocument();
+    // (The mock-mode banner above the page says "sample data" on its own; the home page itself never does.)
+    const home = document.querySelector<HTMLElement>(".landing")!;
+    expect(home.textContent).not.toMatch(/sample/i);
     for (const label of ["Waiting for pickup", "Shelter / NGO"]) expect(screen.getAllByText(label).length).toBeGreaterThan(0);
   });
 
@@ -54,6 +52,9 @@ describe("home page", () => {
     ]);
     expect(within(steps[0]!).getByText("Waiting for pickup")).toBeInTheDocument();
     expect(within(steps[2]!).getByText("Delivered")).toBeInTheDocument();
+    // The story is generic: no made-up clock times on the steps and no sample note.
+    for (const s of steps) expect(s.textContent).not.toMatch(/\d{1,2}:\d{2}/);
+    expect(screen.queryByText(/Sample donation/)).not.toBeInTheDocument();
   });
 
   it("shows real nearby listings once signed in", async () => {
@@ -61,6 +62,7 @@ describe("home page", () => {
     renderApp(client, "/");
     const panel = await screen.findByRole("complementary", { name: "Food near me" });
     expect(within(panel).queryByText("Sample")).not.toBeInTheDocument();
+    expect(within(panel).queryByRole("link", { name: "Join as a volunteer or NGO" })).not.toBeInTheDocument();
     const links = await within(panel).findAllByRole("link", { name: /plates/ });
     expect(links.length).toBeGreaterThan(0);
     expect(links.length).toBeLessThanOrEqual(4);

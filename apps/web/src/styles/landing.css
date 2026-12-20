@@ -395,13 +395,6 @@
   letter-spacing: -0.01em;
   margin: 0;
 }
-.lp-chip {
-  border: 1px solid var(--hair-2);
-  border-radius: var(--r-s);
-  padding: 4px 7px;
-  font-size: 10.5px;
-  color: var(--text-2);
-}
 .lp-near-sub {
   display: flex;
   gap: 8px;
@@ -424,7 +417,7 @@
   gap: 6px;
   width: 100%;
   text-align: left;
-  cursor: pointer;
+  cursor: var(--cursor-hot, pointer);
   background: transparent;
   border: 0;
   padding: 14px 18px 14px 20px;
@@ -446,16 +439,12 @@
   transition: transform 0.4s var(--e-out);
 }
 .lp-listing:hover,
-.lp-listing:focus-visible,
-.lp-listing.is-lit,
-.lp-listing[aria-pressed="true"] {
+.lp-listing:focus-visible {
   background: var(--raised-2);
   color: var(--text);
 }
 .lp-listing:hover::before,
-.lp-listing:focus-visible::before,
-.lp-listing.is-lit::before,
-.lp-listing[aria-pressed="true"]::before {
+.lp-listing:focus-visible::before {
   transform: scaleY(1);
 }
 .lp-listing:focus-visible {
@@ -496,9 +485,7 @@
   white-space: nowrap;
 }
 .lp-listing:hover .lp-l-km,
-.lp-listing:focus-visible .lp-l-km,
-.lp-listing.is-lit .lp-l-km,
-.lp-listing[aria-pressed="true"] .lp-l-km {
+.lp-listing:focus-visible .lp-l-km {
   color: var(--leaf-ink);
 }
 .lp-l-bar {
@@ -554,6 +541,41 @@
   border-radius: 0;
   inset: 1.5px 1px 2px;
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+/* Signed out: what the panel is for, and the two ways in. */
+.lp-near-intro {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px 20px;
+  border-top: 1px solid var(--hair);
+}
+.lp-near-lead {
+  margin: 0;
+  font: 500 17px/1.35 var(--f-display);
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.lp-near-who {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.lp-near-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.lp-btn.lp-btn-sm {
+  min-height: 44px;
+  padding: 11px 16px;
+  font-size: 14.5px;
+  white-space: normal;
+}
+.lp-btn-sm.lp-btn-solid::before {
+  width: 6px;
+  height: 6px;
 }
 .lp-near-state {
   display: grid;
@@ -803,7 +825,7 @@
 }
 .lp-step-head {
   display: grid;
-  grid-template-columns: 32px 1fr auto;
+  grid-template-columns: 32px 1fr;
   gap: 12px;
   align-items: center;
   padding: 12px 0;
@@ -816,7 +838,6 @@
   transition: color 0.4s;
 }
 .lp-step.is-active .lp-step-num,
-.lp-step.is-active .lp-step-time,
 .lp-step.is-active .lp-step-status {
   color: var(--text);
 }
@@ -870,11 +891,6 @@
   font-size: 15px;
   line-height: 1.55;
   margin: 0;
-}
-.lp-rail-note {
-  color: var(--text-muted);
-  margin: var(--space-5) 0 0;
-  font-size: 10.5px;
 }
 .lp-meter {
   position: absolute;
@@ -1179,12 +1195,6 @@
 .footer-word-inner {
   display: block;
 }
-.footer-credits {
-  text-transform: none;
-  letter-spacing: 0.02em;
-  max-width: 70ch;
-}
-
 /* ---------- motion: word reveals, statement fill, reticle ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .motion-ok [data-reveal="words"] .w {
@@ -1229,52 +1239,6 @@
     box-shadow: 0 0 0 12px color-mix(in srgb, var(--leaf) 0%, transparent);
   }
 }
-.lp-cursor {
-  display: none;
-}
-html.lp-has-cursor .lp-cursor {
-  display: block;
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 60;
-  pointer-events: none;
-}
-html.lp-has-cursor,
-html.lp-has-cursor a,
-html.lp-has-cursor button {
-  cursor: none;
-}
-.lp-cursor-ring {
-  position: absolute;
-  left: -15px;
-  top: -15px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--text) 55%, transparent);
-  transition:
-    transform 0.35s var(--e-out),
-    border-color 0.3s,
-    background-color 0.3s;
-}
-.lp-cursor-ring::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  margin: -2px 0 0 -2px;
-  border-radius: 50%;
-  background: var(--leaf);
-}
-.lp-cursor.is-hot .lp-cursor-ring {
-  transform: scale(1.7);
-  border-color: var(--leaf);
-  background: color-mix(in srgb, var(--leaf) 8%, transparent);
-}
-
 /* ---------- phones ---------- */
 @media (max-width: 759px) {
   .city-veil {
