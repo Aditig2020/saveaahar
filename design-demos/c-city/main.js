@@ -773,7 +773,6 @@ $$('.listing').forEach((btn, i) => {
 /* ------------------------------------------------------------------ frame loop */
 let dirty = 2, last = performance.now(), smVel = 0, px = 0, py = 0, tpx = 0, tpy = 0, heroVisible = true;
 const camTarget = new THREE.Vector3();
-const KEYS_CAM = ['tx', 'ty', 'tz', 'dist', 'az', 'el', 'fov', 'shx', 'shy'];
 function computeTarget(y) {
   if (!keys.length) return;
   let pose;

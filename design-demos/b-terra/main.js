@@ -13,7 +13,6 @@ const loaderEl = $('#loader');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const PHONE = innerWidth < 760;
-const isNarrow = () => innerWidth < 760;
 if (fine) html.classList.add('fine');
 
 /* ---------------- Copy: exact strings from the app's en.ts / hi.ts (landing.*, impact.*) ---------------- */

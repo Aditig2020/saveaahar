@@ -73,11 +73,14 @@ const heroTitle = $('#hero-title');
 EN['landing.title'] = heroTitle.textContent.trim();
 let lang = 'en';
 
-function titleHTML(text) {
+function setTitle(el, text) {
   // First question stays roman; the answer is set in italic (roman in Hindi, which has no true italic).
+  // Built as nodes, not markup, so the text is never parsed as HTML.
   const i = text.indexOf('?');
-  if (i < 0) return text;
-  return `${text.slice(0, i + 1)} <em>${text.slice(i + 1).trim()}</em>`;
+  if (i < 0) { el.textContent = text; return; }
+  const em = document.createElement('em');
+  em.textContent = text.slice(i + 1).trim();
+  el.replaceChildren(document.createTextNode(`${text.slice(0, i + 1)} `), em);
 }
 
 /* ------------------------------------------------------------------ scroll engine */
@@ -846,7 +849,7 @@ function setLang(next) {
     const k = el.dataset.i18n;
     el.textContent = next === 'hi' ? (HI[k] || EN[k]) : EN[k];
   });
-  heroTitle.innerHTML = titleHTML(next === 'hi' ? HI['landing.title'] : EN['landing.title']);
+  setTitle(heroTitle, next === 'hi' ? HI['landing.title'] : EN['landing.title']);
   if (!reduced) kineticCtx = gsap.context(buildKinetic);
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 }

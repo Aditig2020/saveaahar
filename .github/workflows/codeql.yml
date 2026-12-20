@@ -22,4 +22,8 @@ jobs:
         with:
           languages: javascript-typescript
           queries: security-and-quality
+          # Third-party libraries copied in for the static design demos (three.js, GSAP, Lenis).
+          config: |
+            paths-ignore:
+              - design-demos/vendor
       - uses: github/codeql-action/analyze@v3
