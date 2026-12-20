@@ -8,6 +8,7 @@ import { useQuery } from "../hooks/useQuery";
 import { useI18n } from "../i18n";
 import { formatDateTime } from "../i18n/format";
 import { errorMessage } from "../lib/errors";
+import "../styles/screens/admin.css";
 
 const safeWebsite = (w: string | null) => (w && /^https?:\/\//i.test(w) ? w : null);
 
@@ -34,7 +35,7 @@ function VerificationCard({ v, onDecided }: { v: Verification; onDecided: () => 
   }
 
   return (
-    <article className="card stack-sm">
+    <article className="card verify-card">
       <div className="listing-top">
         <h3 className="listing-title">{v.user.orgName ?? v.user.name}</h3>
         <span className={`chip chip-v-${v.status}`}>{t(`verify.status.${v.status}`)}</span>
