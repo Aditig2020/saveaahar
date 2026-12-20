@@ -1,6 +1,6 @@
 import type {
   AuthResponse, CreateListingInput, CreateRequestInput, DeliverInput, FoodRequest, Impact, Listing,
-  LoginInput, NearbyQuery, Notification, SignupInput, UpdateMeInput, User, Verification, VerificationInput,
+  ForgotPasswordInput, LoginInput, NearbyQuery, Notification, SignupInput, ResetPasswordInput, UpdateMeInput, User, Verification, VerificationInput, VerifyEmailInput,
 } from "./schemas.js";
 
 export class ApiRequestError extends Error {
@@ -49,9 +49,15 @@ export function createClient(opts: ClientOptions = {}) {
       signup: (input: SignupInput) => call<AuthResponse>("POST", "/auth/signup", input),
       login: (input: LoginInput) => call<AuthResponse>("POST", "/auth/login", input),
       logout: () => call<void>("POST", "/auth/logout"),
+      /** Email a fresh 6-digit code to the signed-in user. */
+      sendEmailCode: () => call<void>("POST", "/auth/email/send-code"),
+      verifyEmail: (input: VerifyEmailInput) => call<{ user: User }>("POST", "/auth/email/verify", input),
+      /** Always succeeds (204), so it never reveals whether an account exists. */
+      forgotPassword: (input: ForgotPasswordInput) => call<void>("POST", "/auth/password/forgot", input),
+      resetPassword: (input: ResetPasswordInput) => call<AuthResponse>("POST", "/auth/password/reset", input),
     },
     me: {
-      get: () => call<{ user: User }>("GET", "/me"),
+      get: () => call<{ user: User; emailVerificationRequired?: boolean }>("GET", "/me"),
       update: (input: UpdateMeInput) => call<{ user: User }>("PATCH", "/me", input),
       listings: () => call<{ listings: Listing[] }>("GET", "/me/listings"),
       claims: () => call<{ listings: Listing[] }>("GET", "/me/claims"),

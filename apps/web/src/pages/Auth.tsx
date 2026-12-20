@@ -1,11 +1,12 @@
-import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
-import { DONOR_KINDS, LoginInput, SignupInput, type DonorKind } from "@saveaahar/shared";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
+import { DONOR_KINDS, ForgotPasswordInput, LoginInput, ResetPasswordInput, SignupInput, VerifyEmailInput, type DonorKind } from "@saveaahar/shared";
 import { IS_MOCK } from "../api/client";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../api/mockSeed";
 import { Alert } from "../components/Feedback";
 import { Field } from "../components/Field";
 import { Icon, type IconName } from "../components/Icon";
+import { useApi } from "../api/context";
 import { useAuth } from "../hooks/useAuth";
 import { useI18n, type MessageKey } from "../i18n";
 import { errorMessage, isApiError } from "../lib/errors";
@@ -69,6 +70,9 @@ export function SignIn() {
         <Field label={t("auth.password")} error={errors.password}>
           {(p) => <input {...p} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
         </Field>
+        <p className="small auth-forgot">
+          <Link to={email ? `/forgot-password?email=${encodeURIComponent(email)}` : "/forgot-password"}>{t("auth.forgot")}</Link>
+        </p>
         <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
           {busy ? t("common.wait") : t("auth.signIn")}
         </button>
@@ -225,6 +229,242 @@ export function SignUp() {
           {t("auth.haveAccount")} <Link to="/signin">{t("auth.signIn")}</Link>
         </p>
       </form>
+    </div>
+  );
+}
+
+/** Seconds left before another code can be asked for, counting down once a second. */
+function useCountdown(): [number, (seconds: number) => void] {
+  const [left, setLeft] = useState(0);
+  useEffect(() => {
+    if (left <= 0) return;
+    const id = window.setTimeout(() => setLeft((s) => s - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [left]);
+  return [left, setLeft];
+}
+
+const retryAfter = (err: unknown): number | null => {
+  if (!isApiError(err) || err.code !== "code_cooldown") return null;
+  const s = (err.details as { retryAfterSeconds?: number } | undefined)?.retryAfterSeconds;
+  return typeof s === "number" && s > 0 ? s : 60;
+};
+
+function CodeField({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) {
+  const { t } = useI18n();
+  return (
+    <Field label={t("emailCode.code")} hint={t("emailCode.codeHint")} error={error}>
+      {(p) => (
+        <input
+          {...p}
+          className="code-input mono"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9 ]*"
+          maxLength={7}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+    </Field>
+  );
+}
+
+/** After joining: type the 6-digit code we emailed. Pages that change things send people here first. */
+export function VerifyEmail() {
+  const { t } = useI18n();
+  const { user, loading, needsEmailCode, verifyEmail, sendEmailCode, logout } = useAuth();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<string | undefined>();
+  const [formError, setFormError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useCountdown();
+
+  if (loading) return null;
+  if (!user) return <Navigate to="/signin" replace />;
+  const next = safeNext(params.get("next")) ?? (user.role === "donor" ? "/donate/new" : roleHome(user.role));
+  if (!needsEmailCode) return <Navigate to={next} replace />;
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+    setNotice(null);
+    const parsed = VerifyEmailInput.safeParse({ code });
+    if (!parsed.success) {
+      setError(t("v.code"));
+      return;
+    }
+    setError(undefined);
+    setBusy(true);
+    try {
+      await verifyEmail(parsed.data.code);
+      navigate(next, { replace: true });
+    } catch (err) {
+      setFormError(errorMessage(err, t));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resend() {
+    setFormError(null);
+    setNotice(null);
+    try {
+      await sendEmailCode();
+      setNotice(t("emailCode.sent", { email: user!.email }));
+      setWait(60);
+    } catch (err) {
+      const s = retryAfter(err);
+      if (s) setWait(s);
+      else setFormError(errorMessage(err, t));
+    }
+  }
+
+  return (
+    <div className="page page-narrow auth">
+      <h1>{t("emailCode.title")}</h1>
+      <p className="muted">{t("emailCode.lead", { email: user.email })}</p>
+      <form className="card form" onSubmit={onSubmit} noValidate>
+        {formError && <Alert tone="error">{formError}</Alert>}
+        {notice && <Alert tone="success">{notice}</Alert>}
+        <CodeField value={code} onChange={setCode} error={error} />
+        <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
+          {busy ? t("common.wait") : t("emailCode.submit")}
+        </button>
+        <p className="center small">
+          {wait > 0 ? (
+            <span className="muted" aria-live="polite">{t("emailCode.resendIn", { seconds: wait })}</span>
+          ) : (
+            <button type="button" className="btn-link" onClick={resend}>
+              {t("emailCode.resend")}
+            </button>
+          )}
+        </p>
+        <p className="center small">
+          {t("emailCode.wrongEmail")}{" "}
+          <button
+            type="button"
+            className="btn-link"
+            onClick={() => {
+              // Leave first: once signed out, this page would send people to sign in instead.
+              navigate("/signup", { replace: true });
+              void logout();
+            }}
+          >
+            {t("emailCode.startOver")}
+          </button>
+        </p>
+      </form>
+    </div>
+  );
+}
+
+/** Forgot password: email -> 6-digit code + new password -> signed in. */
+export function ForgotPassword() {
+  const { t } = useI18n();
+  const api = useApi();
+  const { resetPassword } = useAuth();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [email, setEmail] = useState(params.get("email") ?? "");
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function sendCode(e: FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+    const parsed = ForgotPasswordInput.safeParse({ email });
+    if (!parsed.success) {
+      setErrors(fieldErrors(parsed.error, t));
+      return;
+    }
+    setErrors({});
+    setBusy(true);
+    try {
+      await api.auth.forgotPassword(parsed.data);
+      setEmail(parsed.data.email);
+      setStep("code");
+    } catch (err) {
+      setFormError(errorMessage(err, t));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reset(e: FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+    const parsed = ResetPasswordInput.safeParse({ email, code, password });
+    if (!parsed.success) {
+      setErrors(fieldErrors(parsed.error, t));
+      return;
+    }
+    setErrors({});
+    setBusy(true);
+    try {
+      const user = await resetPassword(parsed.data);
+      navigate(roleHome(user.role), { replace: true });
+    } catch (err) {
+      setFormError(errorMessage(err, t));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="page page-narrow auth">
+      <h1>{t("forgot.title")}</h1>
+      {step === "email" ? (
+        <>
+          <p className="muted">{t("forgot.lead")}</p>
+          <form className="card form" onSubmit={sendCode} noValidate>
+            {formError && <Alert tone="error">{formError}</Alert>}
+            <Field label={t("auth.email")} error={errors.email}>
+              {(p) => <input {...p} type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />}
+            </Field>
+            <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
+              {busy ? t("common.wait") : t("forgot.send")}
+            </button>
+          </form>
+        </>
+      ) : (
+        <>
+          <p className="muted">{t("forgot.codeLead", { email })}</p>
+          <form className="card form" onSubmit={reset} noValidate>
+            {formError && <Alert tone="error">{formError}</Alert>}
+            <CodeField value={code} onChange={setCode} error={errors.code} />
+            <Field label={t("forgot.newPassword")} hint={t("signup.passwordHint")} error={errors.password}>
+              {(p) => <input {...p} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
+            </Field>
+            <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
+              {busy ? t("common.wait") : t("forgot.submit")}
+            </button>
+            <p className="center small">
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => {
+                  setStep("email");
+                  setCode("");
+                  setFormError(null);
+                }}
+              >
+                {t("forgot.otherEmail")}
+              </button>
+            </p>
+          </form>
+        </>
+      )}
+      <p className="center">
+        <Link to="/signin">{t("forgot.back")}</Link>
+      </p>
     </div>
   );
 }

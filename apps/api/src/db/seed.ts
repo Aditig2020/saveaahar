@@ -59,8 +59,8 @@ export async function seedDemo(pool: Pool, now = Date.now()): Promise<SeedResult
     const users = {} as Record<Key, string>;
     for (const u of USERS) {
       const { rows } = await db.query<{ id: string }>(
-        `INSERT INTO users (name, email, password_hash, role, phone, city, org_name, donor_kind, verified, lang, home_lat, home_lng, notify_radius_km, created_at)
-         VALUES ($1, $2, $3, $4, $5, 'Aligarh', $6, $7, $8, 'en', $9, $10, 10, $11) RETURNING id`,
+        `INSERT INTO users (name, email, password_hash, role, phone, city, org_name, donor_kind, verified, lang, home_lat, home_lng, notify_radius_km, created_at, email_verified_at)
+         VALUES ($1, $2, $3, $4, $5, 'Aligarh', $6, $7, $8, 'en', $9, $10, 10, $11, $11) RETURNING id`,
         [u.name, u.email, hash, u.role, u.phone, u.orgName, u.donorKind, u.verified, u.home?.[0] ?? null, u.home?.[1] ?? null, iso(now - 40 * DAY)],
       );
       users[u.key] = rows[0]!.id;

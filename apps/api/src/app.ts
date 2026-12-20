@@ -8,6 +8,7 @@ import type { Config } from "./config.js";
 import type { Pool } from "./db/pool.js";
 import { createTokenService, tokenFrom, type TokenService } from "./lib/auth.js";
 import { HttpError } from "./lib/errors.js";
+import { createMailer, type Mailer } from "./lib/mailer.js";
 import { buildInfo, httpRequestDuration } from "./lib/metrics.js";
 import { isUuid } from "./lib/errors.js";
 import { createStorage, type StorageDriver } from "./storage/index.js";
@@ -26,6 +27,13 @@ export interface Deps {
   pool: Pool;
   storage: StorageDriver;
   tokens: TokenService;
+  /** Sends sign-up and password-reset codes. Null when no mail service is set up. */
+  mailer: Mailer | null;
+  /**
+   * True when a mail service is set up: new accounts must then confirm their email with a code
+   * before they can post, claim or ask for food. Without one the check is off, so nobody is locked out.
+   */
+  emailVerificationRequired: boolean;
   /** Flipped by the server on SIGTERM so /readyz fails while connections drain. */
   state: { shuttingDown: boolean };
 }
@@ -34,6 +42,8 @@ export interface BuildAppOptions {
   config: Config;
   pool: Pool;
   storage?: StorageDriver;
+  /** Override the mail service (tests). Undefined means "build one from config". */
+  mailer?: Mailer | null;
   logger?: FastifyServerOptions["logger"];
 }
 
@@ -75,8 +85,11 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     pool,
     storage: opts.storage ?? createStorage(config),
     tokens: createTokenService(config.JWT_SECRET, config.JWT_TTL),
+    mailer: opts.mailer !== undefined ? opts.mailer : createMailer(config),
+    emailVerificationRequired: false,
     state: { shuttingDown: false },
   };
+  deps.emailVerificationRequired = deps.mailer !== null;
 
   const app = Fastify({
     logger: opts.logger ?? loggerOptions(config),
@@ -117,8 +130,23 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
     if (!token) return;
     const claims = deps.tokens.verify(token);
     if (!claims || !isUuid(claims.id)) return;
-    const { rows } = await pool.query<{ id: string; role: Role }>("SELECT id, role FROM users WHERE id = $1", [claims.id]);
-    req.session = rows[0] ?? null;
+    const { rows } = await pool.query<{ id: string; role: Role; email_verified: boolean }>(
+      "SELECT id, role, email_verified_at IS NOT NULL AS email_verified FROM users WHERE id = $1",
+      [claims.id],
+    );
+    const row = rows[0];
+    req.session = row ? { id: row.id, role: row.role, emailVerified: row.email_verified } : null;
+  });
+
+  // Until a new account types the code we emailed, it can read but not change anything, apart
+  // from the auth routes (to confirm, resend or sign out) and its own profile and notifications.
+  app.addHook("onRequest", async (req) => {
+    if (!deps.emailVerificationRequired || !req.session || req.session.emailVerified) return;
+    if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return;
+    const path = req.url.split("?")[0]!;
+    if (!path.startsWith("/api/") && !path.startsWith("/uploads")) return;
+    if (path.startsWith("/api/v1/auth/") || path === "/api/v1/me" || path === "/api/v1/me/notifications/read") return;
+    throw new HttpError(403, "email_unverified", "Confirm your email first: enter the code we sent you");
   });
 
   app.addHook("onSend", async (req, reply) => {

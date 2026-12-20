@@ -60,6 +60,15 @@ const EnvSchema = z
     FAULT_ERROR_RATE: z.coerce.number().min(0).max(1).default(0),
     FAULT_LATENCY_MS: z.coerce.number().int().min(0).max(30000).default(0),
     SMTP_URL: optionalString,
+    /** Alternative to SMTP_URL, so a login with an @ in it needs no URL-encoding (e.g. Brevo). */
+    SMTP_HOST: optionalString,
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+    SMTP_USER: optionalString,
+    SMTP_PASSWORD: optionalString,
+    /** Sender address from the notifications secret; wins over SMTP_FROM so it needn't live in Git. */
+    SMTP_SENDER: optionalString,
+    /** Minutes an emailed code stays valid. */
+    EMAIL_CODE_TTL_MINUTES: z.coerce.number().int().min(1).max(60).default(10),
     SMTP_FROM: z.string().default("SaveAahar <no-reply@saveaahar.local>"),
     TELEGRAM_BOT_TOKEN: optionalString,
     VAPID_PUBLIC_KEY: optionalString,

@@ -17,7 +17,7 @@ export const meRoutes =
       const s = requireUser(req);
       const row = await getUser(pool, s.id);
       if (!row) fail(401, "unauthorized", "Please sign in");
-      return { user: toUser(row) };
+      return { user: toUser(row), emailVerificationRequired: deps.emailVerificationRequired };
     });
 
     app.patch("/me", async (req) => {

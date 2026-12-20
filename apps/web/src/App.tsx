@@ -8,7 +8,7 @@ import { RequireAuth } from "./components/RequireAuth";
 import { AuthProvider } from "./hooks/useAuth";
 import { NotificationsProvider } from "./hooks/useNotifications";
 import { I18nProvider } from "./i18n";
-import { SignIn, SignUp } from "./pages/Auth";
+import { ForgotPassword, SignIn, SignUp, VerifyEmail } from "./pages/Auth";
 import { NotFound } from "./pages/NotFound";
 import { useAutoReveal } from "./hooks/useReveal";
 import { loadLanding } from "./lib/loadLanding";
@@ -53,6 +53,8 @@ export function AppRoutes() {
           <Route index element={<Landing />} />
           <Route path="signin" element={<SignIn />} />
           <Route path="signup" element={<SignUp />} />
+          <Route path="verify-email" element={<VerifyEmail />} />
+          <Route path="forgot-password" element={<ForgotPassword />} />
           <Route path="impact" element={<Impact />} />
 
           <Route path="donate/new" element={<RequireAuth roles={["donor"]}><PostFood /></RequireAuth>} />

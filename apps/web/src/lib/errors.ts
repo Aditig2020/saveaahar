@@ -14,10 +14,12 @@ export function errorMessage(e: unknown, t: TFunction): string {
   if (!isApiError(e)) return t("error.network");
   switch (e.status) {
     case 400:
+      if (e.code === "invalid_code") return t("emailCode.wrongCode");
       return t("error.validation");
     case 401:
       return e.code === "invalid_credentials" ? t("auth.wrongPassword") : t("error.signin");
     case 403:
+      if (e.code === "email_unverified") return t("emailCode.needed");
       return t("error.forbidden");
     case 404:
       return t("error.notFound");
@@ -30,6 +32,12 @@ export function errorMessage(e: unknown, t: TFunction): string {
       return t("photo.wrongType");
     case 429:
       return t("error.tooMany");
+    case 502:
+      if (e.code === "email_failed") return t("emailCode.sendFailed");
+      return t("error.generic");
+    case 503:
+      if (e.code === "email_unavailable") return t("forgot.unavailable");
+      return t("error.generic");
     default:
       return t("error.generic");
   }
